@@ -12,7 +12,8 @@ import platform.darwin.NSObject
 internal const val NAME = "__inlayer"
 private const val PAGE_SCRIPT =
     "Object.defineProperty(window, \"__inlayerTransport\", { value: Object.freeze({" +
-        " postMessage: function (text) { window.webkit.messageHandlers.__inlayer.postMessage(String(text)); } }) });"
+        " postMessage: function (text) { window.webkit.messageHandlers.__inlayer.postMessage(String(text)); } }) });" +
+        " window.webkit.messageHandlers.__inlayer.postMessage(\"__inlayer:load\");"
 
 /**
  * The bridge's transport on iOS (`spec/RPC.md`): puts the private `window.__inlayerTransport` into

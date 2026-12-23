@@ -140,6 +140,11 @@ public class Bridge(
         senderOrigin: String,
         mainFrame: Boolean,
     ): String? {
+        // Each new document sends this first, so the reset always comes before that document's ready.
+        if (text == LOAD_MARKER) {
+            if (mainFrame && senderOrigin == origin) pageStarted()
+            return null
+        }
         val message = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
         val version = (message["v"] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull ?: return null
         val allowed = mainFrame && senderOrigin == origin
@@ -250,8 +255,9 @@ public class Bridge(
         )
     }
 
-    private companion object {
+    internal companion object {
         const val VERSION = 1
+        const val LOAD_MARKER = "__inlayer:load"
         val METHOD = Regex("""^\$?[A-Za-z_][A-Za-z0-9_]*$""")
     }
 }

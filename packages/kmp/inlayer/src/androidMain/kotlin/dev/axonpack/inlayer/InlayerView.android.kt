@@ -2,7 +2,6 @@ package dev.axonpack.inlayer
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.Bitmap
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -16,6 +15,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.launch
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -61,12 +62,6 @@ public actual fun InlayerView(
                             return true
                         }
 
-                        override fun onPageStarted(
-                            view: WebView,
-                            url: String?,
-                            favicon: Bitmap?,
-                        ) = bridge.pageStarted()
-
                         override fun doUpdateVisitedHistory(
                             view: WebView,
                             url: String?,
@@ -80,6 +75,15 @@ public actual fun InlayerView(
                     InlayerBridge(this, origin) { text, sender ->
                         scope.launch { bridge.receive(text, sender.origin, sender.isMainFrame)?.let(transport::send) }
                     }
+                // ponytail: belongs in native/android's InlayerBridge so every host shares it; move it there.
+                check(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                    "This WebView is too old for the inlayer bridge (no DOCUMENT_START_SCRIPT)."
+                }
+                WebViewCompat.addDocumentStartJavaScript(
+                    this,
+                    "window.__inlayerTransport.postMessage(\"${Bridge.LOAD_MARKER}\")",
+                    setOf(origin),
+                )
                 bridge.origin = origin
                 bridge.transport = transport::send
                 state.bridge = bridge

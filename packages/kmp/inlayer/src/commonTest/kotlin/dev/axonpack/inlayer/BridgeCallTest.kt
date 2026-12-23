@@ -64,8 +64,21 @@ class BridgeCallTest {
             page("""{"v":1,"ready":true}""")
             val call = async { runCatching { bridge.call<Unit>("slow") } }
             runCurrent()
-            bridge.pageStarted()
+            page("__inlayer:load")
             assertEquals("TIMEOUT", (call.await().exceptionOrNull() as BridgeException).code)
+            // Back in queue mode until the new document is ready.
+            bridge.send("\$ping")
+            assertEquals(1, sent.size)
+        }
+
+    @Test
+    fun loadMarkerFromAnotherFrameIsIgnored() =
+        runTest {
+            page("""{"v":1,"ready":true}""")
+            bridge.receive("__inlayer:load", origin, mainFrame = false)
+            bridge.receive("__inlayer:load", "https://example.com", mainFrame = true)
+            bridge.send("\$ping")
+            assertEquals(1, sent.size)
         }
 
     @Test
