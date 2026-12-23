@@ -11,3 +11,5 @@ First release of the web side of inlayer.
 - `inlayer()` from `@inlayer/web/vite` for Vite builds
 - `.inlayer.*` files replace their plain siblings in an inlayer build, with Next (webpack and Turbopack) and Vite
 - `inlayer build <next|spa|static>` CLI writes the route table and, with `--contract`, the contract file the hosts read
+- An inlayer build keeps its own webpack cache, so browser and inlayer builds in one folder don't mix
+- The default Content Security Policy allows `blob:` workers; `--csp` replaces it
