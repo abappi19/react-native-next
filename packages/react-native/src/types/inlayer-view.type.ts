@@ -26,4 +26,6 @@ export type InlayerViewProps = Omit<
 export type InlayerViewRef = {
   goBack: () => void;
   reload: () => void;
+  /** Moves the page to `path` in place, like a new `path` prop, even when it's the same path again. */
+  navigate: (path: string) => void;
 };

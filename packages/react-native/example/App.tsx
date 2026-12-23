@@ -55,6 +55,7 @@ export default function App() {
             onPress={async () => setStatus(`cart: ${await bridge.web.cartCount()}`)}
           />
           <Button title="Banner" onPress={() => bridge.web.$showBanner("Hello from the app")} />
+          <Button title="Shop" onPress={() => web.current?.navigate("/shop")} />
           <Text testID="status">{status}</Text>
         </View>
         <InlayerView

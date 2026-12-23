@@ -12,6 +12,7 @@ Serving the web build and resolving every path to the right file.
 - [x] Unknown paths get `404.html` with status 404
 - [x] HTML responses carry the Content Security Policy from the route table
 - [x] Deep links open a path on a cold start and move the page in place when the app is running
+- [x] The ref's `navigate(path)` moves the page in place, even to the same path again
 - [x] Android back and the ref's `goBack` walk the web history; the iOS swipe-back gesture is on
 - [x] Rules send paths to a native screen or the system browser
 - [ ] Downloaded web bundles that replace the bundled one (planned for v2)

@@ -96,3 +96,11 @@ appId: dev.axonpack.inlayer.example
 - assertVisible: "cart: 3"
 - tapOn: "Banner"
 - assertVisible: "Hello from the app"
+
+# The ref's navigate moves the page in place, and again to the same path after going back.
+- tapOn: "Shop"
+- assertVisible: "{}"
+- tapOn: "Back"
+- assertVisible: "Running on: .*"
+- tapOn: "Shop"
+- assertVisible: "{}"

@@ -44,6 +44,7 @@ export const InlayerView = forwardRef<InlayerViewRef, InlayerViewProps>(function
   useImperativeHandle(ref, () => ({
     goBack: () => webView.current?.goBack(),
     reload: () => webView.current?.reload(),
+    navigate: (to: string) => link.navigate(to),
   }));
 
   // A new `path` (for example from a deep link) moves the page without reloading it. The bridge

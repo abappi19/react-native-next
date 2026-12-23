@@ -155,7 +155,8 @@ or in `useMemo`, and pass it to one `InlayerView`.
 | `onNativeRoute` | `(path) => void`                                               | Called when a `native` rule matches.                                                                     |
 | `devServerUrl`  | `string`                                                       | In development builds, loads a dev server instead of the bundle, for example `http://localhost:3000`.    |
 
-The ref has `goBack()` and `reload()`. `allowsBackForwardNavigationGestures` is on by default.
+The ref has `goBack()`, `reload()` and `navigate(path)`. `navigate` moves the page in place like a new
+`path` prop, and also works when the path is the same as before. `allowsBackForwardNavigationGestures` is on by default.
 
 `bundleOrigin()` returns the origin the bundle is served from: `inlayer://localhost` on iOS,
 `https://inlayer.localhost` on Android.
