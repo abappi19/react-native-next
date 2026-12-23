@@ -97,6 +97,13 @@ check both on every message. The page accepts messages only through the `__inlay
 - When the main frame starts loading a new document (a reload, or a navigation that isn't a
   same-document history change), the host marks the page not ready again. Calls already sent to the
   old document fail with `TIMEOUT`.
+- The host learns about a new document from the load marker: the transport's document-start script
+  posts the plain text `__inlayer:load` (not JSON) in the main frame, on the same channel and before
+  any page script runs, so it always arrives before that document's `ready`. The native core's
+  `InlayerBridge` turns it into an `onLoad` callback. Hosts reset on the marker, never on a web view's
+  page-started callback. Those reach the host on another path than the page's messages, so they can
+  arrive after `ready` (Android's `doUpdateVisitedHistory` also fires on every history change), and a
+  reset after `ready` leaves the queue closed for good.
 - The page never waits for the host: `__inlayerTransport` exists before page scripts run.
 
 ## Contract file

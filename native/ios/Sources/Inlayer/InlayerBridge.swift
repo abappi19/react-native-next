@@ -4,7 +4,8 @@ import WebKit
 /// The bridge's transport (`spec/RPC.md`) on any `WKWebView`, whoever created it. It puts the private
 /// `window.__inlayerTransport` into the main frame for the web package, hands every message to
 /// `onMessage` with its sender, and `send`s to the page as an `__inlayer` event. Attach it before loading the page. The
-/// protocol on top (ids, `$` methods, the ready queue) is the host's.
+/// protocol on top (ids, `$` methods, the ready queue) is the host's. `onLoad` runs when a new document
+/// starts in the main frame, always before that document's messages: reset the ready queue there.
 /// Where a message came from: its frame's origin, and whether that frame is the main one.
 public struct InlayerSender: Equatable {
   public let origin: String
@@ -14,21 +15,30 @@ public struct InlayerSender: Equatable {
 public final class InlayerBridge: NSObject, WKScriptMessageHandler {
   /// The message handler's name, the page global and the event type are internal to the protocol.
   static let name = "__inlayer"
+  static let loadMarker = "__inlayer:load"
 
   private static let pageScript = """
     Object.defineProperty(window, "__inlayerTransport", { value: Object.freeze({
       postMessage: function (text) { window.webkit.messageHandlers.__inlayer.postMessage(String(text)); }
     }) });
+    window.webkit.messageHandlers.__inlayer.postMessage("__inlayer:load");
     """
 
   private weak var webView: WKWebView?
   private let origin: String
   private let onMessage: (String, InlayerSender) -> Void
+  private let onLoad: () -> Void
 
-  public init(webView: WKWebView, origin: String = InlayerSchemeHandler.origin, onMessage: @escaping (String, InlayerSender) -> Void) {
+  public init(
+    webView: WKWebView,
+    origin: String = InlayerSchemeHandler.origin,
+    onMessage: @escaping (String, InlayerSender) -> Void,
+    onLoad: @escaping () -> Void = {}
+  ) {
     self.webView = webView
     self.origin = origin
     self.onMessage = onMessage
+    self.onLoad = onLoad
     super.init()
     let controller = webView.configuration.userContentController
     controller.addUserScript(WKUserScript(source: Self.pageScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -38,6 +48,11 @@ public final class InlayerBridge: NSObject, WKScriptMessageHandler {
 
   public func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
     guard let text = message.body as? String else { return }
+    // Posted by the document-start script, before any page script, so it beats `ready`.
+    if text == Self.loadMarker {
+      if message.frameInfo.isMainFrame { onLoad() }
+      return
+    }
     // The host checks the sender, so it can answer FORBIDDEN in the order spec/RPC.md gives.
     onMessage(text, InlayerSender(origin: Self.origin(of: message.frameInfo.securityOrigin), isMainFrame: message.frameInfo.isMainFrame))
   }
