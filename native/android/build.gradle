@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-  namespace 'dev.axonpack.inlaid'
+  namespace 'dev.axonpack.inlayer'
   compileSdk 36
 
   defaultConfig {

@@ -1,6 +1,6 @@
-package dev.axonpack.inlaid
+package dev.axonpack.inlayer
 
-/** Route table written by `inlaid build` (`_inlaid/routes.json`), parsed by the host. */
+/** Route table written by `inlayer build` (`_inlayer/routes.json`), parsed by the host. */
 data class RouteTable(
   val placeholder: String,
   val csp: String,

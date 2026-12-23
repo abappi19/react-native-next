@@ -1,4 +1,4 @@
-package dev.axonpack.inlaid
+package dev.axonpack.inlayer
 
 import android.net.Uri
 import android.webkit.WebView
@@ -8,26 +8,26 @@ import org.json.JSONObject
 
 /**
  * The bridge's transport (`spec/RPC.md`) on any `WebView`, whoever created it. It puts the private
- * `window.__inlaidTransport` into pages from [origin] only, for the web package, hands every
- * message to [onMessage] with its sender, and [send]s to the page as an `__inlaid` event. Attach it before loading the page. The protocol on
+ * `window.__inlayerTransport` into pages from [origin] only, for the web package, hands every
+ * message to [onMessage] with its sender, and [send]s to the page as an `__inlayer` event. Attach it before loading the page. The protocol on
  * top (ids, `$` methods, the ready queue) is the host's.
  */
 /** Where a message came from: its frame's origin, and whether that frame is the main one. */
-data class InlaidSender(val origin: String, val isMainFrame: Boolean)
+data class InlayerSender(val origin: String, val isMainFrame: Boolean)
 
-class InlaidBridge(
+class InlayerBridge(
   private val webView: WebView,
-  private val origin: String = InlaidRequestInterceptor.ORIGIN,
-  private val onMessage: (text: String, sender: InlaidSender) -> Unit,
+  private val origin: String = InlayerRequestInterceptor.ORIGIN,
+  private val onMessage: (text: String, sender: InlayerSender) -> Unit,
 ) {
   init {
     check(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-      "This WebView is too old for the inlaid bridge (no WEB_MESSAGE_LISTENER)."
+      "This WebView is too old for the inlayer bridge (no WEB_MESSAGE_LISTENER)."
     }
     WebViewCompat.addWebMessageListener(webView, TRANSPORT, setOf(origin)) { _, message, sourceOrigin, isMainFrame, _ ->
       val text = message.data
       // The host checks the sender, so it can answer FORBIDDEN in the order spec/RPC.md gives.
-      if (text != null) onMessage(text, InlaidSender(sourceOrigin.toString(), isMainFrame))
+      if (text != null) onMessage(text, InlayerSender(sourceOrigin.toString(), isMainFrame))
     }
   }
 
@@ -53,7 +53,7 @@ class InlaidBridge(
 
   // Internal to the protocol: only the web package uses them.
   private companion object {
-    const val TRANSPORT = "__inlaidTransport"
-    const val EVENT = "__inlaid"
+    const val TRANSPORT = "__inlayerTransport"
+    const val EVENT = "__inlayer"
   }
 }

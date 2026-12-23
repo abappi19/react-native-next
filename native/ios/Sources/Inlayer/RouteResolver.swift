@@ -1,6 +1,6 @@
 import Foundation
 
-/// Route table written by `inlaid build` (`_inlaid/routes.json`).
+/// Route table written by `inlayer build` (`_inlayer/routes.json`).
 struct RouteTable: Decodable {
   struct Route: Decodable {
     let page: String

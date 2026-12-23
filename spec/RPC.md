@@ -1,29 +1,29 @@
 # Bridge protocol
 
 How a page running in the app calls the host (the native app around it), and how the host calls the
-page. Every host (React Native, Flutter, Kotlin Multiplatform) and the web package `@inlaid/web`
+page. Every host (React Native, Flutter, Kotlin Multiplatform) and the web package `@inlayer/web`
 follow this file and run `fixtures/rpc.json`.
 
 Protocol version: `1`.
 
 ## Transport (internal)
 
-Web code never touches the transport. It imports `@inlaid/web`, which is the only user of the names
+Web code never touches the transport. It imports `@inlayer/web`, which is the only user of the names
 below. They are internal and may change with the protocol version.
 
 Every message is a JSON text sent as a string. Nothing is evaluated: no `eval`, no functions, no
 code in a message.
 
 - **Page to host.** Before any page script runs, the host puts a non-enumerable, frozen
-  `window.__inlaidTransport` into the main frame, for the app origin only:
+  `window.__inlayerTransport` into the main frame, for the app origin only:
 
   ```ts
-  interface InlaidTransport {
+  interface InlayerTransport {
     postMessage(text: string): void;
   }
   ```
 
-  `@inlaid/web` sends with `__inlaidTransport.postMessage(JSON.stringify(message))`. When it's missing,
+  `@inlayer/web` sends with `__inlayerTransport.postMessage(JSON.stringify(message))`. When it's missing,
   the page isn't running inside an app, `available` is false, and calls fail with `UNAVAILABLE`. On
   Android the object comes from the system web view's message listener, so it may be enumerable.
 
@@ -31,12 +31,12 @@ code in a message.
   app origin:
 
   ```js
-  window.dispatchEvent(new MessageEvent("__inlaid", { data: text }));
+  window.dispatchEvent(new MessageEvent("__inlayer", { data: text }));
   ```
 
-  `@inlaid/web` listens for the `__inlaid` event on `window` and reads `event.data`.
+  `@inlayer/web` listens for the `__inlayer` event on `window` and reads `event.data`.
 
-App origins: `inlaid://localhost` on iOS and `https://inlaid.localhost` on Android. A debug build that
+App origins: `inlayer://localhost` on iOS and `https://inlayer.localhost` on Android. A debug build that
 loads a dev server uses the dev server's origin instead.
 
 ## Messages
@@ -61,13 +61,13 @@ doesn't wait, and gets nothing back. The receiver never answers a `$` method, ev
 carries an `id` or the method is unknown. Every other method returns a promise on the caller's side
 and always gets exactly one result or error.
 
-Method names match `^\$?[A-Za-z_][A-Za-z0-9_]*$`. Names starting with `inlaid:` or `$inlaid:` are
+Method names match `^\$?[A-Za-z_][A-Za-z0-9_]*$`. Names starting with `inlayer:` or `$inlayer:` are
 reserved for the protocol:
 
 | Method             | Direction   | Args                    | Meaning                                    |
 | ------------------ | ----------- | ----------------------- | ------------------------------------------ |
-| `$inlaid:navigate` | host → page | `[path]`                | Client-side navigation to `path`           |
-| `$inlaid:error`    | page → host | `[{ message, stack? }]` | An uncaught error or rejection in the page |
+| `$inlayer:navigate` | host → page | `[path]`                | Client-side navigation to `path`           |
+| `$inlayer:error`    | page → host | `[{ message, stack? }]` | An uncaught error or rejection in the page |
 
 ## Errors
 
@@ -78,7 +78,7 @@ reserved for the protocol:
 | `HANDLER_FAILED` | receiver  | The handler threw or rejected. `message` is the error's message                                                   |
 | `VERSION`        | receiver  | `v` isn't a version the receiver speaks                                                                           |
 | `TIMEOUT`        | caller    | No answer in time (30 seconds by default). The call is dropped                                                    |
-| `UNAVAILABLE`    | caller    | The page called the host outside an app (no `__inlaidTransport`). The call fails at once                          |
+| `UNAVAILABLE`    | caller    | The page called the host outside an app (no `__inlayerTransport`). The call fails at once                          |
 
 The receiver checks in this order: version, origin and frame, method, handler. A failed check on a
 call with an `id` gets an error reply. A failed check on a signal is dropped.
@@ -86,8 +86,8 @@ call with an `id` gets an error reply. A failed check on a signal is dropped.
 ## Origin and frame checks
 
 The host accepts a message only when it comes from the main frame and the sender's origin is the app
-origin. Hosts whose transport already limits `__inlaidTransport` to the main frame and the app origin still
-check both on every message. The page accepts messages only through the `__inlaid` event on `window`.
+origin. Hosts whose transport already limits `__inlayerTransport` to the main frame and the app origin still
+check both on every message. The page accepts messages only through the `__inlayer` event on `window`.
 
 ## Handshake and queue
 
@@ -97,11 +97,11 @@ check both on every message. The page accepts messages only through the `__inlai
 - When the main frame starts loading a new document (a reload, or a navigation that isn't a
   same-document history change), the host marks the page not ready again. Calls already sent to the
   old document fail with `TIMEOUT`.
-- The page never waits for the host: `__inlaidTransport` exists before page scripts run.
+- The page never waits for the host: `__inlayerTransport` exists before page scripts run.
 
 ## Contract file
 
-`inlaid build` writes `_inlaid/contract.json` next to `_inlaid/routes.json` when the app has a contract:
+`inlayer build` writes `_inlayer/contract.json` next to `_inlayer/routes.json` when the app has a contract:
 
 ```json
 { "version": 1, "native": ["getUser", "$track"], "web": ["cartCount", "$navigate"] }

@@ -4,12 +4,12 @@
 import PackageDescription
 
 let package = Package(
-  name: "Inlaid",
+  name: "Inlayer",
   platforms: [.iOS(.v15), .macOS(.v12)],
-  products: [.library(name: "Inlaid", targets: ["Inlaid"])],
+  products: [.library(name: "Inlayer", targets: ["Inlayer"])],
   targets: [
-    .target(name: "Inlaid"),
+    .target(name: "Inlayer"),
     // Reads the shared fixtures from spec/fixtures in the repo.
-    .testTarget(name: "InlaidTests", dependencies: ["Inlaid"]),
+    .testTarget(name: "InlayerTests", dependencies: ["Inlayer"]),
   ]
 )

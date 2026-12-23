@@ -5,9 +5,9 @@ How a host serves the exported web app and maps each request path to a file. Eve
 
 ## Files
 
-- The exported app ships inside the app in a folder named `inlaid-www`, on every platform.
-- `inlaid build` (see `WEB-BUILD.md`) writes `inlaid-www/_inlaid/routes.json`, the route table, and
-  `inlaid-www/_inlaid/contract.json` when the app has a bridge contract (see `RPC.md`).
+- The exported app ships inside the app in a folder named `inlayer-www`, on every platform.
+- `inlayer build` (see `WEB-BUILD.md`) writes `inlayer-www/_inlayer/routes.json`, the route table, and
+  `inlayer-www/_inlayer/contract.json` when the app has a bridge contract (see `RPC.md`).
 - The host reads files through a file source it is given, so each framework can keep the folder
   where its assets live (the app bundle on iOS, the assets on Android, Flutter's asset folder).
   Paths passed to the file source start with `/` and are already percent-decoded.
@@ -16,8 +16,8 @@ How a host serves the exported web app and maps each request path to a file. Eve
 
 | Platform | Origin                     | How it's served                                   |
 | -------- | -------------------------- | ------------------------------------------------- |
-| iOS      | `inlaid://localhost`       | a `WKURLSchemeHandler` for the `inlaid` scheme    |
-| Android  | `https://inlaid.localhost` | `shouldInterceptRequest` on the web view's client |
+| iOS      | `inlayer://localhost`       | a `WKURLSchemeHandler` for the `inlayer` scheme    |
+| Android  | `https://inlayer.localhost` | `shouldInterceptRequest` on the web view's client |
 
 Both are secure contexts, stay the same on every launch (so storage survives), and can't be reached
 from outside the app.
@@ -27,19 +27,19 @@ from outside the app.
 ```json
 {
   "version": 1,
-  "placeholder": "__inlaid__",
+  "placeholder": "__inlayer__",
   "csp": "default-src 'self'; …",
   "routes": [
     {
       "page": "/items/[id]",
       "regex": "^/items/([^/]+?)(?:/)?$",
-      "file": "/items/__inlaid__",
+      "file": "/items/__inlayer__",
       "substitute": true
     },
     {
       "page": "/shop/[[...opt]]",
       "regex": "^/shop(?:/(.+?))?(?:/)?$",
-      "file": "/shop/__inlaid__",
+      "file": "/shop/__inlayer__",
       "emptyFile": "/shop",
       "substitute": true
     }

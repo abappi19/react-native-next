@@ -26,41 +26,41 @@
     "/_not-found.txt",
     "/_not-found/__next._not-found.__PAGE__.txt",
     "/_not-found/__next._tree.txt",
-    "/docs/__inlaid__.html",
-    "/docs/__inlaid__.txt",
-    "/docs/__inlaid__/__next._tree.txt",
-    "/docs/__inlaid__/__next.docs.$c$slug.__PAGE__.txt",
+    "/docs/__inlayer__.html",
+    "/docs/__inlayer__.txt",
+    "/docs/__inlayer__/__next._tree.txt",
+    "/docs/__inlayer__/__next.docs.$c$slug.__PAGE__.txt",
     "/index.html",
     "/index.txt",
-    "/items/__inlaid__.html",
-    "/items/__inlaid__.txt",
-    "/items/__inlaid__/__next._tree.txt",
-    "/items/__inlaid__/__next.items.$d$id.__PAGE__.txt",
+    "/items/__inlayer__.html",
+    "/items/__inlayer__.txt",
+    "/items/__inlayer__/__next._tree.txt",
+    "/items/__inlayer__/__next.items.$d$id.__PAGE__.txt",
     "/legacy/[id].html",
     "/shop.html",
     "/shop.txt",
     "/shop/__next._tree.txt",
     "/shop/__next.shop.$oc$opt.__PAGE__.txt",
-    "/shop/__inlaid__.html",
-    "/shop/__inlaid__.txt",
-    "/shop/__inlaid__/__next._tree.txt",
-    "/shop/__inlaid__/__next.shop.$oc$opt.__PAGE__.txt"
+    "/shop/__inlayer__.html",
+    "/shop/__inlayer__.txt",
+    "/shop/__inlayer__/__next._tree.txt",
+    "/shop/__inlayer__/__next.shop.$oc$opt.__PAGE__.txt"
   ],
   "table": {
     "version": 1,
-    "placeholder": "__inlaid__",
+    "placeholder": "__inlayer__",
     "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; frame-ancestors 'none'",
     "routes": [
       {
         "page": "/docs/[...slug]",
         "regex": "^/docs/(.+?)(?:/)?$",
-        "file": "/docs/__inlaid__",
+        "file": "/docs/__inlayer__",
         "substitute": true
       },
       {
         "page": "/items/[id]",
         "regex": "^/items/([^/]+?)(?:/)?$",
-        "file": "/items/__inlaid__",
+        "file": "/items/__inlayer__",
         "substitute": true
       },
       {
@@ -72,7 +72,7 @@
       {
         "page": "/shop/[[...opt]]",
         "regex": "^/shop(?:/(.+?))?(?:/)?$",
-        "file": "/shop/__inlaid__",
+        "file": "/shop/__inlayer__",
         "emptyFile": "/shop",
         "substitute": true
       }
@@ -101,43 +101,43 @@
     },
     {
       "path": "/items/123",
-      "file": "/items/__inlaid__.html",
+      "file": "/items/__inlayer__.html",
       "status": 200,
       "value": "123"
     },
     {
       "path": "/items/123/",
-      "file": "/items/__inlaid__.html",
+      "file": "/items/__inlayer__.html",
       "status": 200,
       "value": "123"
     },
     {
       "path": "/items/123.txt",
-      "file": "/items/__inlaid__.txt",
+      "file": "/items/__inlayer__.txt",
       "status": 200,
       "value": "123"
     },
     {
       "path": "/items/123/__next._tree.txt",
-      "file": "/items/__inlaid__/__next._tree.txt",
+      "file": "/items/__inlayer__/__next._tree.txt",
       "status": 200,
       "value": "123"
     },
     {
       "path": "/items/123/__next.items.$d$id.__PAGE__.txt",
-      "file": "/items/__inlaid__/__next.items.$d$id.__PAGE__.txt",
+      "file": "/items/__inlayer__/__next.items.$d$id.__PAGE__.txt",
       "status": 200,
       "value": "123"
     },
     {
       "path": "/items/a%22b",
-      "file": "/items/__inlaid__.html",
+      "file": "/items/__inlayer__.html",
       "status": 200,
       "value": "a%22b"
     },
     {
       "path": "/items/a\"b",
-      "file": "/items/__inlaid__.html",
+      "file": "/items/__inlayer__.html",
       "status": 200
     },
     {
@@ -147,13 +147,13 @@
     },
     {
       "path": "/docs/a",
-      "file": "/docs/__inlaid__.html",
+      "file": "/docs/__inlayer__.html",
       "status": 200,
       "value": "a"
     },
     {
       "path": "/docs/a/b/c",
-      "file": "/docs/__inlaid__.html",
+      "file": "/docs/__inlayer__.html",
       "status": 200,
       "value": "a/b/c"
     },
@@ -164,13 +164,13 @@
     },
     {
       "path": "/shop/x",
-      "file": "/shop/__inlaid__.html",
+      "file": "/shop/__inlayer__.html",
       "status": 200,
       "value": "x"
     },
     {
       "path": "/shop/x/y.txt",
-      "file": "/shop/__inlaid__.txt",
+      "file": "/shop/__inlayer__.txt",
       "status": 200,
       "value": "x/y"
     },
