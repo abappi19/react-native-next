@@ -6,12 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:inlayer/src/rpc.dart';
 
 void main() {
-  final fixture =
-      jsonDecode(File('../../spec/fixtures/rpc.json').readAsStringSync()) as Map<String, Object?>;
+  final fixture = jsonDecode(
+    File('../../spec/fixtures/rpc.json').readAsStringSync(),
+  ) as Map<String, Object?>;
 
   group('spec/fixtures/rpc.json', () {
     for (final c in (fixture['cases'] as List).cast<Map<String, Object?>>()) {
-      test(c['name'], () async {
+      test(c['name']! as String, () async {
         final sent = <Object?>[];
         final calls = <Object?>[];
         final rpc = InlayerRpc(
@@ -30,8 +31,11 @@ void main() {
           },
         );
         final from = c['from'] as Map<String, Object?>;
-        await rpc.receive(c['message'] as String,
-            from: from['origin'] as String, mainFrame: from['mainFrame'] as bool);
+        await rpc.receive(
+          c['message'] as String,
+          from: from['origin'] as String,
+          mainFrame: from['mainFrame'] as bool,
+        );
 
         expect(calls, c['calls']);
         final expected = c['reply'] as Map<String, Object?>?;
@@ -55,7 +59,10 @@ void main() {
     late InlayerRpc rpc;
     setUp(() {
       sent = [];
-      rpc = InlayerRpc(origin: origin, send: (text) => sent.add(jsonDecode(text)));
+      rpc = InlayerRpc(
+        origin: origin,
+        send: (text) => sent.add(jsonDecode(text)),
+      );
     });
     Future<void> fromPage(Map<String, Object?> message) =>
         rpc.receive(jsonEncode(message), from: origin, mainFrame: true);
@@ -73,31 +80,43 @@ void main() {
 
     test('an error result rejects with its code', () async {
       await fromPage({'v': 1, 'ready': true});
-      final result = rpc.call('x');
+      final result = expectLater(
+        rpc.call('x'),
+        throwsA(
+          isA<InlayerBridgeError>().having(
+            (e) => e.code,
+            'code',
+            'UNKNOWN_METHOD',
+          ),
+        ),
+      );
       await fromPage({
         'v': 1,
         'id': sent.single['id'],
         'ok': false,
         'error': {'code': 'UNKNOWN_METHOD', 'message': 'no'},
       });
-      await expectLater(result, throwsA(isA<InlayerBridgeError>().having((e) => e.code, 'code', 'UNKNOWN_METHOD')));
+      await result;
     });
 
-    test('time out, also while queued, and a new document waits for ready again', () {
-      fakeAsync((async) {
-        Object? error;
-        rpc.call('x').catchError((Object e) => error = e);
-        async.elapse(const Duration(seconds: 31));
-        expect((error as InlayerBridgeError?)?.code, 'TIMEOUT');
-        fromPage({'v': 1, 'ready': true});
-        async.flushMicrotasks();
-        expect(sent, isEmpty);
+    test(
+      'time out, also while queued, and a new document waits for ready again',
+      () {
+        fakeAsync((async) {
+          Object? error;
+          rpc.call('x').catchError((Object e) => error = e);
+          async.elapse(const Duration(seconds: 31));
+          expect((error as InlayerBridgeError?)?.code, 'TIMEOUT');
+          fromPage({'v': 1, 'ready': true});
+          async.flushMicrotasks();
+          expect(sent, isEmpty);
 
-        rpc.pageStarted();
-        rpc.call(r'$y');
-        expect(sent, isEmpty);
-      });
-    });
+          rpc.pageStarted();
+          rpc.call(r'$y');
+          expect(sent, isEmpty);
+        });
+      },
+    );
 
     test('page errors reach onWebError', () async {
       InlayerWebError? got;
@@ -106,7 +125,7 @@ void main() {
         'v': 1,
         'method': r'$inlayer:error',
         'args': [
-          {'message': 'boom', 'stack': 'at x'}
+          {'message': 'boom', 'stack': 'at x'},
         ],
       });
       expect(got?.message, 'boom');

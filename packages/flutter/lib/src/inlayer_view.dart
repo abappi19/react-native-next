@@ -10,7 +10,8 @@ import 'rpc.dart';
 
 /// The origin the bundled web app is served from: `inlayer://localhost` on iOS,
 /// `https://inlayer.localhost` on Android.
-String bundleOrigin() => Platform.isIOS ? 'inlayer://localhost' : 'https://inlayer.localhost';
+String bundleOrigin() =>
+    Platform.isIOS ? 'inlayer://localhost' : 'https://inlayer.localhost';
 
 /// Drives an [InlayerView] from outside: call the page, go back, reload.
 class InlayerController {
@@ -21,7 +22,12 @@ class InlayerController {
   Future<Object?> call(String method, [List<Object?> args = const []]) {
     final state = _state;
     if (state == null) {
-      return Future.error(const InlayerBridgeError('UNAVAILABLE', 'No InlayerView uses this controller'));
+      return Future.error(
+        const InlayerBridgeError(
+          'UNAVAILABLE',
+          'No InlayerView uses this controller',
+        ),
+      );
     }
     return state._rpc.call(method, args);
   }
@@ -127,20 +133,29 @@ class _InlayerViewState extends State<InlayerView> {
   }
 
   void _created(int id) {
-    _channel = MethodChannel('inlayer/view_$id')..setMethodCallHandler(_onNative);
+    _channel = MethodChannel('inlayer/view_$id')
+      ..setMethodCallHandler(_onNative);
   }
 
   Future<Object?> _onNative(MethodCall call) async {
     switch (call.method) {
       case 'message':
         // The native transport only passes on messages from the main frame on the app origin.
-        await _rpc.receive(call.arguments as String, from: _origin, mainFrame: true);
+        await _rpc.receive(
+          call.arguments as String,
+          from: _origin,
+          mainFrame: true,
+        );
       case 'pageStarted':
         _rpc.pageStarted();
       case 'canGoBack':
         if (mounted) setState(() => _canGoBack = call.arguments as bool);
       case 'decide':
-        final (target, path) = routeTarget(call.arguments as String, _origin, widget.routes);
+        final (target, path) = routeTarget(
+          call.arguments as String,
+          _origin,
+          widget.routes,
+        );
         if (target == InlayerTarget.native) widget.onNativeRoute?.call(path);
         return target.name;
     }

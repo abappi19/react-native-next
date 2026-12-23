@@ -1,0 +1,31 @@
+name: inlayer
+description: Runs a web app's static build inside a Flutter app on iOS and Android, served from a fixed in-app origin, with a typed two-way bridge to Dart.
+version: 0.1.0
+repository: https://github.com/axonpack/inlayer/tree/main/packages/flutter
+topics: [webview, nextjs, spa, bridge]
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  fake_async: ^1.3.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+executables:
+  bundle:
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.axonpack.inlayer.flutter
+        pluginClass: InlayerPlugin
+      ios:
+        pluginClass: InlayerPlugin

@@ -3,7 +3,8 @@ import 'dart:io';
 /// The folder every platform bundles the export in (`spec/ROUTES.md`).
 const webDir = 'inlayer-www';
 
-const _start = '    # inlayer-www: written by `dart run inlayer:bundle`, do not edit';
+const _start =
+    '    # inlayer-www: written by `dart run inlayer:bundle`, do not edit';
 const _end = '    # inlayer-www end';
 
 class BundleException implements Exception {
@@ -16,17 +17,25 @@ class BundleException implements Exception {
 /// Returns the asset folders listed.
 List<String> bundle(Directory export, Directory app) {
   if (!File('${export.path}/_inlayer/routes.json').existsSync()) {
-    throw BundleException('${export.path}/_inlayer/routes.json is missing. Run `inlayer build` first.');
+    throw BundleException(
+      '${export.path}/_inlayer/routes.json is missing. Run `inlayer build` first.',
+    );
   }
   final pubspec = File('${app.path}/pubspec.yaml');
-  if (!pubspec.existsSync()) throw BundleException('No pubspec.yaml in ${app.path}');
+  if (!pubspec.existsSync()) {
+    throw BundleException('No pubspec.yaml in ${app.path}');
+  }
 
   final target = Directory('${app.path}/$webDir');
   if (target.existsSync()) target.deleteSync(recursive: true);
   final dirs = <String>{};
   for (final file in export.listSync(recursive: true).whereType<File>()) {
-    var path = file.path.substring(export.path.length + 1).replaceAll(r'\', '/');
-    if (path.endsWith('.html') && File(file.path.replaceFirst(RegExp(r'\.html$'), '.inlayer.html')).existsSync()) {
+    var path = file.path
+        .substring(export.path.length + 1)
+        .replaceAll(r'\', '/');
+    if (path.endsWith('.html') &&
+        File(file.path.replaceFirst(RegExp(r'\.html$'), '.inlayer.html'))
+            .existsSync()) {
       continue;
     }
     path = path.replaceFirst(RegExp(r'\.inlayer\.html$'), '.html');
@@ -45,11 +54,27 @@ List<String> bundle(Directory export, Directory app) {
 /// `flutter:` and `assets:`) when they're missing.
 String writeAssets(String pubspec, List<String> dirs) {
   final block = [_start, for (final dir in dirs) '    - $dir', _end].join('\n');
-  final marked = RegExp('${RegExp.escape(_start)}[\\s\\S]*?${RegExp.escape(_end)}');
+  final marked = RegExp(
+    '${RegExp.escape(_start)}[\\s\\S]*?${RegExp.escape(_end)}',
+  );
   if (marked.hasMatch(pubspec)) return pubspec.replaceFirst(marked, block);
-  final assets = RegExp(r'^  assets:[ \t]*$', multiLine: true).firstMatch(pubspec);
-  if (assets != null) return pubspec.replaceRange(assets.end, assets.end, '\n$block');
-  final flutter = RegExp(r'^flutter:[ \t]*$', multiLine: true).firstMatch(pubspec);
-  if (flutter != null) return pubspec.replaceRange(flutter.end, flutter.end, '\n  assets:\n$block');
+  final assets = RegExp(
+    r'^  assets:[ \t]*$',
+    multiLine: true,
+  ).firstMatch(pubspec);
+  if (assets != null) {
+    return pubspec.replaceRange(assets.end, assets.end, '\n$block');
+  }
+  final flutter = RegExp(
+    r'^flutter:[ \t]*$',
+    multiLine: true,
+  ).firstMatch(pubspec);
+  if (flutter != null) {
+    return pubspec.replaceRange(
+      flutter.end,
+      flutter.end,
+      '\n  assets:\n$block',
+    );
+  }
   return '${pubspec.trimRight()}\n\nflutter:\n  assets:\n$block\n';
 }

@@ -17,15 +17,34 @@ void main() {
     write('out/index.html', 'web');
     write('out/index.inlayer.html', 'app');
     write('out/items/__inlayer__.html');
-    write('app/pubspec.yaml', 'name: app\n\nflutter:\n  uses-material-design: true\n');
+    write(
+      'app/pubspec.yaml',
+      'name: app\n\nflutter:\n  uses-material-design: true\n',
+    );
     write('app/inlayer-www/stale.html');
 
-    final dirs = bundle(Directory('${tmp.path}/out'), Directory('${tmp.path}/app'));
+    final dirs = bundle(
+      Directory('${tmp.path}/out'),
+      Directory('${tmp.path}/app'),
+    );
 
-    expect(dirs, ['inlayer-www/', 'inlayer-www/_inlayer/', 'inlayer-www/items/']);
-    expect(File('${tmp.path}/app/inlayer-www/index.html').readAsStringSync(), 'app');
-    expect(File('${tmp.path}/app/inlayer-www/index.inlayer.html').existsSync(), isFalse);
-    expect(File('${tmp.path}/app/inlayer-www/stale.html').existsSync(), isFalse);
+    expect(dirs, [
+      'inlayer-www/',
+      'inlayer-www/_inlayer/',
+      'inlayer-www/items/',
+    ]);
+    expect(
+      File('${tmp.path}/app/inlayer-www/index.html').readAsStringSync(),
+      'app',
+    );
+    expect(
+      File('${tmp.path}/app/inlayer-www/index.inlayer.html').existsSync(),
+      isFalse,
+    );
+    expect(
+      File('${tmp.path}/app/inlayer-www/stale.html').existsSync(),
+      isFalse,
+    );
     final pubspec = File('${tmp.path}/app/pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('flutter:\n  assets:\n    # inlayer-www'));
     expect(pubspec, contains('    - inlayer-www/items/\n'));
@@ -33,7 +52,10 @@ void main() {
 
   test('fails without a route table', () {
     write('out/index.html');
-    expect(() => bundle(Directory('${tmp.path}/out'), tmp), throwsA(isA<BundleException>()));
+    expect(
+      () => bundle(Directory('${tmp.path}/out'), tmp),
+      throwsA(isA<BundleException>()),
+    );
   });
 
   test('replaces its own lines and keeps the rest', () {
@@ -42,6 +64,11 @@ void main() {
     final twice = writeAssets(once, ['inlayer-www/']);
     expect(twice, contains('    - images/'));
     expect(twice, isNot(contains('inlayer-www/a/')));
-    expect(writeAssets('name: x\n', ['inlayer-www/']), endsWith('flutter:\n  assets:\n    # inlayer-www: written by `dart run inlayer:bundle`, do not edit\n    - inlayer-www/\n    # inlayer-www end\n'));
+    expect(
+      writeAssets('name: x\n', ['inlayer-www/']),
+      endsWith(
+        'flutter:\n  assets:\n    # inlayer-www: written by `dart run inlayer:bundle`, do not edit\n    - inlayer-www/\n    # inlayer-www end\n',
+      ),
+    );
   });
 }

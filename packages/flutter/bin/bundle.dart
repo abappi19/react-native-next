@@ -11,7 +11,9 @@ void main(List<String> args) {
   }
   try {
     final dirs = bundle(Directory(args.single), Directory.current);
-    stdout.writeln('Copied ${args.single} into $webDir/ (${dirs.length} folders listed in pubspec.yaml)');
+    stdout.writeln(
+      'Copied ${args.single} into $webDir/ (${dirs.length} folders listed in pubspec.yaml)',
+    );
   } on BundleException catch (error) {
     stderr.writeln(error.message);
     exit(1);

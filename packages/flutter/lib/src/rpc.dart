@@ -82,8 +82,14 @@ class InlayerRpc {
     final completer = _pending[id] = Completer<Object?>();
     final timer = Timer(timeout, () {
       _queue.removeWhere((entry) => entry.$1 == id);
-      _pending.remove(id)?.completeError(
-          InlayerBridgeError('TIMEOUT', 'The page didn\'t answer $method in time'));
+      _pending
+          .remove(id)
+          ?.completeError(
+            InlayerBridgeError(
+              'TIMEOUT',
+              'The page didn\'t answer $method in time',
+            ),
+          );
     });
     _post(id, {'v': protocolVersion, 'id': id, 'method': method, 'args': args});
     return completer.future.whenComplete(timer.cancel);
@@ -100,7 +106,11 @@ class InlayerRpc {
 
   /// Handles one message text from the page. [from] is the sender's origin and [mainFrame] whether
   /// it came from the main frame.
-  Future<void> receive(String text, {required String from, required bool mainFrame}) async {
+  Future<void> receive(
+    String text, {
+    required String from,
+    required bool mainFrame,
+  }) async {
     final Object? message;
     try {
       message = jsonDecode(text);
@@ -133,33 +143,48 @@ class InlayerRpc {
     final started = DateTime.now();
     void reply(Map<String, Object?> result) {
       final error = (result['error'] as Map?)?['code'] as String?;
-      onCall?.call(InlayerBridgeCall(method, DateTime.now().difference(started), error));
+      onCall?.call(
+        InlayerBridgeCall(method, DateTime.now().difference(started), error),
+      );
       if (isCall) send(jsonEncode({'v': protocolVersion, 'id': id, ...result}));
     }
 
     void fail(String code, String text) => reply({
-          'ok': false,
-          'error': {'code': code, 'message': text},
-        });
+      'ok': false,
+      'error': {'code': code, 'message': text},
+    });
 
     if (message['v'] != protocolVersion) {
-      return fail('VERSION', 'Protocol ${message['v']} isn\'t supported (expected $protocolVersion)');
+      return fail(
+        'VERSION',
+        'Protocol ${message['v']} isn\'t supported (expected $protocolVersion)',
+      );
     }
     if (!allowed) return fail('FORBIDDEN', '$from may not call native methods');
     if (method == r'$inlayer:error') {
       final error = args.firstOrNull;
       if (error is Map && error['message'] is String) {
-        onWebError?.call(InlayerWebError(error['message'] as String, error['stack'] as String?));
+        onWebError?.call(
+          InlayerWebError(
+            error['message'] as String,
+            error['stack'] as String?,
+          ),
+        );
       }
       return;
     }
     final handler = handlers[method];
-    if (handler == null) return fail('UNKNOWN_METHOD', 'No native method named $method');
+    if (handler == null) {
+      return fail('UNKNOWN_METHOD', 'No native method named $method');
+    }
     try {
       final value = await handler(args);
-      reply({'ok': true, if (value != null) 'value': value});
+      reply({'ok': true, 'value': ?value});
     } catch (error) {
-      fail('HANDLER_FAILED', error is InlayerBridgeError ? error.message : '$error');
+      fail(
+        'HANDLER_FAILED',
+        error is InlayerBridgeError ? error.message : '$error',
+      );
     }
   }
 
@@ -168,7 +193,11 @@ class InlayerRpc {
     if (completer == null) return;
     if (result['ok'] == true) return completer.complete(result['value']);
     final error = result['error'] as Map?;
-    completer.completeError(InlayerBridgeError(
-        error?['code'] as String? ?? 'HANDLER_FAILED', error?['message'] as String? ?? ''));
+    completer.completeError(
+      InlayerBridgeError(
+        error?['code'] as String? ?? 'HANDLER_FAILED',
+        error?['message'] as String? ?? '',
+      ),
+    );
   }
 }
