@@ -1,0 +1,574 @@
+#import "RNNWebView.h"
+#import "RNNWebViewImpl.h"
+
+#import <react/renderer/components/RNNWebViewSpec/ComponentDescriptors.h>
+#import <react/renderer/components/RNNWebViewSpec/EventEmitters.h>
+#import <react/renderer/components/RNNWebViewSpec/Props.h>
+#import <react/renderer/components/RNNWebViewSpec/RCTComponentViewHelpers.h>
+
+#import <React/RCTFabricComponentsPlugins.h>
+
+using namespace facebook::react;
+
+auto rnnStringToOnShouldStartLoadWithRequestNavigationTypeEnum(std::string value) {
+    if (value == "click") return RNNWebViewEventEmitter::OnShouldStartLoadWithRequestNavigationType::Click;
+    if (value == "formsubmit") return RNNWebViewEventEmitter::OnShouldStartLoadWithRequestNavigationType::Formsubmit;
+    if (value == "backforward") return RNNWebViewEventEmitter::OnShouldStartLoadWithRequestNavigationType::Backforward;
+    if (value == "reload") return RNNWebViewEventEmitter::OnShouldStartLoadWithRequestNavigationType::Reload;
+    if (value == "formresubmit") return RNNWebViewEventEmitter::OnShouldStartLoadWithRequestNavigationType::Formresubmit;
+    return RNNWebViewEventEmitter::OnShouldStartLoadWithRequestNavigationType::Other;
+}
+
+auto rnnStringToOnLoadingStartNavigationTypeEnum(std::string value) {
+    if (value == "click") return RNNWebViewEventEmitter::OnLoadingStartNavigationType::Click;
+    if (value == "formsubmit") return RNNWebViewEventEmitter::OnLoadingStartNavigationType::Formsubmit;
+    if (value == "backforward") return RNNWebViewEventEmitter::OnLoadingStartNavigationType::Backforward;
+    if (value == "reload") return RNNWebViewEventEmitter::OnLoadingStartNavigationType::Reload;
+    if (value == "formresubmit") return RNNWebViewEventEmitter::OnLoadingStartNavigationType::Formresubmit;
+    return RNNWebViewEventEmitter::OnLoadingStartNavigationType::Other;
+}
+
+auto rnnStringToOnLoadingFinishNavigationTypeEnum(std::string value) {
+    if (value == "click") return RNNWebViewEventEmitter::OnLoadingFinishNavigationType::Click;
+    if (value == "formsubmit") return RNNWebViewEventEmitter::OnLoadingFinishNavigationType::Formsubmit;
+    if (value == "backforward") return RNNWebViewEventEmitter::OnLoadingFinishNavigationType::Backforward;
+    if (value == "reload") return RNNWebViewEventEmitter::OnLoadingFinishNavigationType::Reload;
+    if (value == "formresubmit") return RNNWebViewEventEmitter::OnLoadingFinishNavigationType::Formresubmit;
+    return RNNWebViewEventEmitter::OnLoadingFinishNavigationType::Other;
+}
+
+static inline std::string nullSafeString(id value) {
+    if (![value isKindOfClass:[NSString class]]) {
+        return std::string();
+    }
+
+    const char *utf8String = [static_cast<NSString *>(value) UTF8String];
+    return utf8String ? std::string(utf8String) : std::string();
+}
+
+static inline std::string nullSafeStringWithLength(id value) {
+    if (![value isKindOfClass:[NSString class]]) {
+        return std::string();
+    }
+
+    NSString *stringValue = static_cast<NSString *>(value);
+    const char *utf8String = [stringValue UTF8String];
+    size_t length = [stringValue lengthOfBytesUsingEncoding:NSUTF8StringEncoding];
+    return utf8String ? std::string(utf8String, length) : std::string();
+}
+
+@interface RNNWebView () <RCTRNNWebViewViewProtocol>
+
+@end
+
+@implementation RNNWebView {
+    RNNWebViewImpl * _view;
+}
+
++ (ComponentDescriptorProvider)componentDescriptorProvider
+{
+    return concreteComponentDescriptorProvider<RNNWebViewComponentDescriptor>();
+}
+
+// Reproduce the idea from here: https://github.com/facebook/react-native/blob/8bd3edec88148d0ab1f225d2119435681fbbba33/React/Fabric/Mounting/ComponentViews/InputAccessory/RCTInputAccessoryComponentView.mm#L142
+- (void)prepareForRecycle {
+    [super prepareForRecycle];
+    [_view destroyWebView];
+}
+
+// Needed because of this: https://github.com/facebook/react-native/pull/37274
++ (void)load
+{
+  [super load];
+}
+
+- (instancetype)initWithFrame:(CGRect)frame
+{
+    if (self = [super initWithFrame:frame]) {
+        static const auto defaultProps = std::make_shared<const RNNWebViewProps>();
+        _props = defaultProps;
+
+        _view = [[RNNWebViewImpl alloc] init];
+
+        _view.onShouldStartLoadWithRequest = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnShouldStartLoadWithRequest data = {
+                    .url = nullSafeString([dictionary valueForKey:@"url"]),
+                    .lockIdentifier = [[dictionary valueForKey:@"lockIdentifier"] doubleValue],
+                    .title = nullSafeString([dictionary valueForKey:@"title"]),
+                    .navigationType = rnnStringToOnShouldStartLoadWithRequestNavigationTypeEnum(nullSafeString([dictionary valueForKey:@"navigationType"])),
+                    .canGoBack = static_cast<bool>([[dictionary valueForKey:@"canGoBack"] boolValue]),
+                    .canGoForward = static_cast<bool>([[dictionary valueForKey:@"canGoForward"] boolValue]),
+                    .isTopFrame = static_cast<bool>([[dictionary valueForKey:@"isTopFrame"] boolValue]),
+                    .loading = static_cast<bool>([[dictionary valueForKey:@"loading"] boolValue]),
+                    .mainDocumentURL = nullSafeString([dictionary valueForKey:@"mainDocumentURL"])
+                };
+                webViewEventEmitter->onShouldStartLoadWithRequest(data);
+            };
+        };
+        _view.onLoadingStart = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnLoadingStart data = {
+                    .url = nullSafeString([dictionary valueForKey:@"url"]),
+                    .lockIdentifier = [[dictionary valueForKey:@"lockIdentifier"] doubleValue],
+                    .title = nullSafeString([dictionary valueForKey:@"title"]),
+                    .navigationType = rnnStringToOnLoadingStartNavigationTypeEnum(nullSafeString([dictionary valueForKey:@"navigationType"])),
+                    .canGoBack = static_cast<bool>([[dictionary valueForKey:@"canGoBack"] boolValue]),
+                    .canGoForward = static_cast<bool>([[dictionary valueForKey:@"canGoForward"] boolValue]),
+                    .loading = static_cast<bool>([[dictionary valueForKey:@"loading"] boolValue]),
+                    .mainDocumentURL = nullSafeStringWithLength([dictionary valueForKey:@"mainDocumentURL"])
+                };
+                webViewEventEmitter->onLoadingStart(data);
+            }
+        };
+        _view.onLoadingError = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnLoadingError data = {
+                    .url = nullSafeString([dictionary valueForKey:@"url"]),
+                    .lockIdentifier = [[dictionary valueForKey:@"lockIdentifier"] doubleValue],
+                    .title = nullSafeString([dictionary valueForKey:@"title"]),
+                    .code = [[dictionary valueForKey:@"code"] intValue],
+                    .description = nullSafeString([dictionary valueForKey:@"description"]),
+                    .canGoBack = static_cast<bool>([[dictionary valueForKey:@"canGoBack"] boolValue]),
+                    .canGoForward = static_cast<bool>([[dictionary valueForKey:@"canGoForward"] boolValue]),
+                    .loading = static_cast<bool>([[dictionary valueForKey:@"loading"] boolValue]),
+                    .domain = nullSafeString([dictionary valueForKey:@"domain"])
+                };
+                webViewEventEmitter->onLoadingError(data);
+            }
+        };
+        _view.onMessage = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnMessage data = {
+                    .url = nullSafeString([dictionary valueForKey:@"url"]),
+                    .lockIdentifier = [[dictionary valueForKey:@"lockIdentifier"] doubleValue],
+                    .title = nullSafeString([dictionary valueForKey:@"title"]),
+                    .canGoBack = static_cast<bool>([[dictionary valueForKey:@"canGoBack"] boolValue]),
+                    .canGoForward = static_cast<bool>([[dictionary valueForKey:@"canGoForward"] boolValue]),
+                    .loading = static_cast<bool>([[dictionary valueForKey:@"loading"] boolValue]),
+                    .data = nullSafeString([dictionary valueForKey:@"data"])
+                };
+                webViewEventEmitter->onMessage(data);
+            }
+        };
+        _view.onLoadingFinish = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnLoadingFinish data = {
+                    .url = nullSafeString([dictionary valueForKey:@"url"]),
+                    .lockIdentifier = [[dictionary valueForKey:@"lockIdentifier"] doubleValue],
+                    .title = nullSafeString([dictionary valueForKey:@"title"]),
+                    .navigationType = rnnStringToOnLoadingFinishNavigationTypeEnum(nullSafeStringWithLength([dictionary valueForKey:@"navigationType"])),
+                    .canGoBack = static_cast<bool>([[dictionary valueForKey:@"canGoBack"] boolValue]),
+                    .canGoForward = static_cast<bool>([[dictionary valueForKey:@"canGoForward"] boolValue]),
+                    .loading = static_cast<bool>([[dictionary valueForKey:@"loading"] boolValue]),
+                    .mainDocumentURL = nullSafeStringWithLength([dictionary valueForKey:@"mainDocumentURL"])
+                };
+                webViewEventEmitter->onLoadingFinish(data);
+            }
+        };
+        _view.onLoadingProgress = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnLoadingProgress data = {
+                    .url = nullSafeString([dictionary valueForKey:@"url"]),
+                    .lockIdentifier = [[dictionary valueForKey:@"lockIdentifier"] doubleValue],
+                    .title = nullSafeString([dictionary valueForKey:@"title"]),
+                    .canGoBack = static_cast<bool>([[dictionary valueForKey:@"canGoBack"] boolValue]),
+                    .canGoForward = static_cast<bool>([[dictionary valueForKey:@"canGoForward"] boolValue]),
+                    .loading = static_cast<bool>([[dictionary valueForKey:@"loading"] boolValue]),
+                    .progress = [[dictionary valueForKey:@"progress"] doubleValue]
+                };
+                webViewEventEmitter->onLoadingProgress(data);
+            }
+        };
+        _view.onContentProcessDidTerminate = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnContentProcessDidTerminate data = {
+                    .url = nullSafeString([dictionary valueForKey:@"url"]),
+                    .lockIdentifier = [[dictionary valueForKey:@"lockIdentifier"] doubleValue],
+                    .title = nullSafeString([dictionary valueForKey:@"title"]),
+                    .canGoBack = static_cast<bool>([[dictionary valueForKey:@"canGoBack"] boolValue]),
+                    .canGoForward = static_cast<bool>([[dictionary valueForKey:@"canGoForward"] boolValue]),
+                    .loading = static_cast<bool>([[dictionary valueForKey:@"loading"] boolValue])
+                };
+                webViewEventEmitter->onContentProcessDidTerminate(data);
+            }
+        };
+        _view.onCustomMenuSelection = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnCustomMenuSelection data = {
+                    .selectedText = nullSafeString([dictionary valueForKey:@"selectedText"]),
+                    .key = nullSafeString([dictionary valueForKey:@"key"]),
+                    .label = nullSafeString([dictionary valueForKey:@"label"])
+
+                };
+                webViewEventEmitter->onCustomMenuSelection(data);
+            }
+        };
+        _view.onScroll = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                NSDictionary* contentOffset = [dictionary valueForKey:@"contentOffset"];
+                NSDictionary* contentInset = [dictionary valueForKey:@"contentInset"];
+                NSDictionary* contentSize = [dictionary valueForKey:@"contentSize"];
+                NSDictionary* layoutMeasurement = [dictionary valueForKey:@"layoutMeasurement"];
+                double zoomScale = [[dictionary valueForKey:@"zoomScale"] doubleValue];
+
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnScroll data = {
+                    .contentOffset = {
+                        .x = [[contentOffset valueForKey:@"x"] doubleValue],
+                        .y = [[contentOffset valueForKey:@"y"] doubleValue]
+                    },
+                    .contentInset = {
+                        .left = [[contentInset valueForKey:@"left"] doubleValue],
+                        .right = [[contentInset valueForKey:@"right"] doubleValue],
+                        .top = [[contentInset valueForKey:@"top"] doubleValue],
+                        .bottom = [[contentInset valueForKey:@"bottom"] doubleValue]
+                    },
+                    .contentSize = {
+                        .width = [[contentSize valueForKey:@"width"] doubleValue],
+                        .height = [[contentSize valueForKey:@"height"] doubleValue]
+                    },
+                    .layoutMeasurement = {
+                        .width = [[layoutMeasurement valueForKey:@"width"] doubleValue],
+                        .height = [[layoutMeasurement valueForKey:@"height"] doubleValue]                    },
+                    .zoomScale = zoomScale
+                };
+                webViewEventEmitter->onScroll(data);
+            }
+        };
+        _view.onHttpError = [self](NSDictionary* dictionary) {
+            if (_eventEmitter) {
+                auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                facebook::react::RNNWebViewEventEmitter::OnHttpError data = {
+                    .url = nullSafeString([dictionary valueForKey:@"url"]),
+                    .lockIdentifier = [[dictionary valueForKey:@"lockIdentifier"] doubleValue],
+                    .title = nullSafeString([dictionary valueForKey:@"title"]),
+                    .statusCode = [[dictionary valueForKey:@"statusCode"] intValue],
+                    .description = nullSafeString([dictionary valueForKey:@"description"]),
+                    .canGoBack = static_cast<bool>([[dictionary valueForKey:@"canGoBack"] boolValue]),
+                    .canGoForward = static_cast<bool>([[dictionary valueForKey:@"canGoForward"] boolValue]),
+                    .loading = static_cast<bool>([[dictionary valueForKey:@"loading"] boolValue])
+                };
+                webViewEventEmitter->onHttpError(data);
+            }
+        };
+        self.contentView = _view;
+    }
+    return self;
+}
+
+- (void)updateEventEmitter:(EventEmitter::Shared const &)eventEmitter
+{
+    [super updateEventEmitter:eventEmitter];
+}
+
+- (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
+{
+    const auto &oldViewProps = *std::static_pointer_cast<RNNWebViewProps const>(_props);
+    const auto &newViewProps = *std::static_pointer_cast<RNNWebViewProps const>(props);
+
+#define REMAP_WEBVIEW_PROP(name)                    \
+    if (oldViewProps.name != newViewProps.name) {   \
+        _view.name = newViewProps.name;             \
+    }
+
+#define REMAP_WEBVIEW_STRING_PROP(name)                             \
+    if (oldViewProps.name != newViewProps.name) {                   \
+        _view.name = RCTNSStringFromString(newViewProps.name);      \
+    }
+
+    REMAP_WEBVIEW_PROP(scrollEnabled)
+    REMAP_WEBVIEW_STRING_PROP(injectedJavaScript)
+    REMAP_WEBVIEW_STRING_PROP(injectedJavaScriptBeforeContentLoaded)
+    REMAP_WEBVIEW_PROP(injectedJavaScriptForMainFrameOnly)
+    REMAP_WEBVIEW_PROP(injectedJavaScriptBeforeContentLoadedForMainFrameOnly)
+    REMAP_WEBVIEW_STRING_PROP(injectedJavaScriptObject)
+    REMAP_WEBVIEW_PROP(javaScriptEnabled)
+    REMAP_WEBVIEW_PROP(javaScriptCanOpenWindowsAutomatically)
+    REMAP_WEBVIEW_PROP(allowFileAccessFromFileURLs)
+    REMAP_WEBVIEW_PROP(allowUniversalAccessFromFileURLs)
+    REMAP_WEBVIEW_PROP(allowsInlineMediaPlayback)
+    REMAP_WEBVIEW_PROP(allowsPictureInPictureMediaPlayback)
+    REMAP_WEBVIEW_PROP(webviewDebuggingEnabled)
+    REMAP_WEBVIEW_PROP(allowsAirPlayForMediaPlayback)
+    REMAP_WEBVIEW_PROP(mediaPlaybackRequiresUserAction)
+    REMAP_WEBVIEW_PROP(automaticallyAdjustContentInsets)
+    REMAP_WEBVIEW_PROP(autoManageStatusBarEnabled)
+    REMAP_WEBVIEW_PROP(hideKeyboardAccessoryView)
+    REMAP_WEBVIEW_PROP(allowsBackForwardNavigationGestures)
+    REMAP_WEBVIEW_PROP(incognito)
+    REMAP_WEBVIEW_PROP(pagingEnabled)
+    REMAP_WEBVIEW_STRING_PROP(applicationNameForUserAgent)
+    REMAP_WEBVIEW_PROP(cacheEnabled)
+    REMAP_WEBVIEW_PROP(allowsLinkPreview)
+    REMAP_WEBVIEW_STRING_PROP(allowingReadAccessToURL)
+    REMAP_WEBVIEW_PROP(messagingEnabled)
+    #if !TARGET_OS_OSX
+    REMAP_WEBVIEW_PROP(fraudulentWebsiteWarningEnabled)
+    #endif // !TARGET_OS_OSX
+    REMAP_WEBVIEW_PROP(enableApplePay)
+    REMAP_WEBVIEW_PROP(pullToRefreshEnabled)
+    REMAP_WEBVIEW_PROP(refreshControlLightMode)
+    REMAP_WEBVIEW_PROP(bounces)
+    REMAP_WEBVIEW_PROP(useSharedProcessPool)
+    REMAP_WEBVIEW_STRING_PROP(userAgent)
+    REMAP_WEBVIEW_PROP(sharedCookiesEnabled)
+    #if !TARGET_OS_OSX
+    REMAP_WEBVIEW_PROP(decelerationRate)
+    #endif // !TARGET_OS_OSX
+    REMAP_WEBVIEW_PROP(directionalLockEnabled)
+    REMAP_WEBVIEW_PROP(showsHorizontalScrollIndicator)
+    REMAP_WEBVIEW_PROP(showsVerticalScrollIndicator)
+    REMAP_WEBVIEW_PROP(keyboardDisplayRequiresUserAction)
+    #if !TARGET_OS_OSX
+    REMAP_WEBVIEW_PROP(removeIosKeyboardObserver)
+    #endif // !TARGET_OS_OSX
+
+#if !TARGET_OS_OSX
+    REMAP_WEBVIEW_PROP(automaticallyAdjustsScrollIndicatorInsets)
+    REMAP_WEBVIEW_PROP(limitsNavigationsToAppBoundDomains)
+    REMAP_WEBVIEW_PROP(textInteractionEnabled)
+#endif // !TARGET_OS_OSX
+
+#if !TARGET_OS_OSX
+    if (oldViewProps.dataDetectorTypes != newViewProps.dataDetectorTypes) {
+        // WKDataDetectorTypes is a bit mask: combine every requested type,
+        // mirroring the RCT_MULTI_ENUM_CONVERTER previously used on Paper.
+        WKDataDetectorTypes dataDetectorTypes = WKDataDetectorTypeNone;
+        if (newViewProps.dataDetectorTypes & RNNWebViewDataDetectorTypes::Address) {
+            dataDetectorTypes |= WKDataDetectorTypeAddress;
+        }
+        if (newViewProps.dataDetectorTypes & RNNWebViewDataDetectorTypes::Link) {
+            dataDetectorTypes |= WKDataDetectorTypeLink;
+        }
+        if (newViewProps.dataDetectorTypes & RNNWebViewDataDetectorTypes::CalendarEvent) {
+            dataDetectorTypes |= WKDataDetectorTypeCalendarEvent;
+        }
+        if (newViewProps.dataDetectorTypes & RNNWebViewDataDetectorTypes::TrackingNumber) {
+            dataDetectorTypes |= WKDataDetectorTypeTrackingNumber;
+        }
+        if (newViewProps.dataDetectorTypes & RNNWebViewDataDetectorTypes::FlightNumber) {
+            dataDetectorTypes |= WKDataDetectorTypeFlightNumber;
+        }
+        if (newViewProps.dataDetectorTypes & RNNWebViewDataDetectorTypes::LookupSuggestion) {
+            dataDetectorTypes |= WKDataDetectorTypeLookupSuggestion;
+        }
+        if (newViewProps.dataDetectorTypes & RNNWebViewDataDetectorTypes::PhoneNumber) {
+            dataDetectorTypes |= WKDataDetectorTypePhoneNumber;
+        }
+        if (newViewProps.dataDetectorTypes & RNNWebViewDataDetectorTypes::All) {
+            dataDetectorTypes = WKDataDetectorTypeAll;
+        }
+        [_view setDataDetectorTypes:dataDetectorTypes];
+    }
+#endif // !TARGET_OS_OSX
+
+    if (oldViewProps.contentInset.top != newViewProps.contentInset.top || oldViewProps.contentInset.left != newViewProps.contentInset.left || oldViewProps.contentInset.right != newViewProps.contentInset.right || oldViewProps.contentInset.bottom != newViewProps.contentInset.bottom) {
+        UIEdgeInsets edgesInsets = {
+            .top = newViewProps.contentInset.top,
+            .left = newViewProps.contentInset.left,
+            .right = newViewProps.contentInset.right,
+            .bottom = newViewProps.contentInset.bottom
+        };
+        [_view setContentInset: edgesInsets];
+    }
+
+    if (oldViewProps.basicAuthCredential.username != newViewProps.basicAuthCredential.username || oldViewProps.basicAuthCredential.password != newViewProps.basicAuthCredential.password) {
+        [_view setBasicAuthCredential: @{
+            @"username": RCTNSStringFromString(newViewProps.basicAuthCredential.username),
+            @"password": RCTNSStringFromString(newViewProps.basicAuthCredential.password)
+        }];
+    }
+
+#if !TARGET_OS_OSX
+    if (oldViewProps.contentInsetAdjustmentBehavior != newViewProps.contentInsetAdjustmentBehavior) {
+        if (newViewProps.contentInsetAdjustmentBehavior == RNNWebViewContentInsetAdjustmentBehavior::Never) {
+            [_view setContentInsetAdjustmentBehavior: UIScrollViewContentInsetAdjustmentNever];
+        } else if (newViewProps.contentInsetAdjustmentBehavior == RNNWebViewContentInsetAdjustmentBehavior::Automatic) {
+            [_view setContentInsetAdjustmentBehavior: UIScrollViewContentInsetAdjustmentAutomatic];
+        } else if (newViewProps.contentInsetAdjustmentBehavior == RNNWebViewContentInsetAdjustmentBehavior::ScrollableAxes) {
+            [_view setContentInsetAdjustmentBehavior: UIScrollViewContentInsetAdjustmentScrollableAxes];
+        } else if (newViewProps.contentInsetAdjustmentBehavior == RNNWebViewContentInsetAdjustmentBehavior::Always) {
+            [_view setContentInsetAdjustmentBehavior: UIScrollViewContentInsetAdjustmentAlways];
+        }
+    }
+#endif // !TARGET_OS_OSX
+
+    if (oldViewProps.menuItems != newViewProps.menuItems) {
+        NSMutableArray *newMenuItems = [NSMutableArray array];
+
+        for (const auto &menuItem: newViewProps.menuItems) {
+            [newMenuItems addObject:@{
+                @"key": RCTNSStringFromString(menuItem.key),
+                @"label": RCTNSStringFromString(menuItem.label),
+            }];
+
+        }
+        [_view setMenuItems:newMenuItems];
+    }
+    if(oldViewProps.suppressMenuItems != newViewProps.suppressMenuItems) {
+        NSMutableArray *suppressMenuItems = [NSMutableArray array];
+
+        for (const auto &menuItem: newViewProps.suppressMenuItems) {
+            [suppressMenuItems addObject: RCTNSStringFromString(menuItem)];
+        }
+
+        [_view setSuppressMenuItems:suppressMenuItems];
+    }
+    if (oldViewProps.hasOnFileDownload != newViewProps.hasOnFileDownload) {
+        if (newViewProps.hasOnFileDownload) {
+            _view.onFileDownload = [self](NSDictionary* dictionary) {
+                if (_eventEmitter) {
+                    auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                    facebook::react::RNNWebViewEventEmitter::OnFileDownload data = {
+                        .downloadUrl = nullSafeString([dictionary valueForKey:@"downloadUrl"])
+                    };
+                    webViewEventEmitter->onFileDownload(data);
+                }
+            };
+        } else {
+            _view.onFileDownload = nil;
+        }
+    }
+    if (oldViewProps.hasOnOpenWindowEvent != newViewProps.hasOnOpenWindowEvent) {
+        if (newViewProps.hasOnOpenWindowEvent) {
+            _view.onOpenWindow = [self](NSDictionary* dictionary) {
+                if (_eventEmitter) {
+                    auto webViewEventEmitter = std::static_pointer_cast<RNNWebViewEventEmitter const>(_eventEmitter);
+                    facebook::react::RNNWebViewEventEmitter::OnOpenWindow data = {
+                        .targetUrl = nullSafeString([dictionary valueForKey:@"targetUrl"])
+                    };
+                    webViewEventEmitter->onOpenWindow(data);
+                }
+            };
+        } else {
+            _view.onOpenWindow = nil;
+        }
+    }
+//
+#if !TARGET_OS_OSX
+    if (oldViewProps.contentMode != newViewProps.contentMode) {
+        if (newViewProps.contentMode == RNNWebViewContentMode::Recommended) {
+            [_view setContentMode: WKContentModeRecommended];
+        } else if (newViewProps.contentMode == RNNWebViewContentMode::Mobile) {
+            [_view setContentMode:WKContentModeMobile];
+        } else if (newViewProps.contentMode == RNNWebViewContentMode::Desktop) {
+            [_view setContentMode:WKContentModeDesktop];
+        }
+    }
+
+    if (oldViewProps.mediaCapturePermissionGrantType != newViewProps.mediaCapturePermissionGrantType) {
+        if (newViewProps.mediaCapturePermissionGrantType == RNNWebViewMediaCapturePermissionGrantType::Prompt) {
+            [_view setMediaCapturePermissionGrantType:RNNWebViewPermissionGrantType_Prompt];
+        } else if (newViewProps.mediaCapturePermissionGrantType == RNNWebViewMediaCapturePermissionGrantType::Grant) {
+            [_view setMediaCapturePermissionGrantType:RNNWebViewPermissionGrantType_Grant];
+        } else if (newViewProps.mediaCapturePermissionGrantType == RNNWebViewMediaCapturePermissionGrantType::Deny) {
+            [_view setMediaCapturePermissionGrantType:RNNWebViewPermissionGrantType_Deny];
+        }else if (newViewProps.mediaCapturePermissionGrantType == RNNWebViewMediaCapturePermissionGrantType::GrantIfSameHostElsePrompt) {
+            [_view setMediaCapturePermissionGrantType:RNNWebViewPermissionGrantType_GrantIfSameHost_ElsePrompt];
+        }else if (newViewProps.mediaCapturePermissionGrantType == RNNWebViewMediaCapturePermissionGrantType::GrantIfSameHostElseDeny) {
+            [_view setMediaCapturePermissionGrantType:RNNWebViewPermissionGrantType_GrantIfSameHost_ElseDeny];
+        }
+    }
+#endif // !TARGET_OS_OSX
+    if (oldViewProps.indicatorStyle != newViewProps.indicatorStyle) {
+        if (newViewProps.indicatorStyle == RNNWebViewIndicatorStyle::Black) {
+            [_view setIndicatorStyle:@"black"];
+        } else if (newViewProps.indicatorStyle == RNNWebViewIndicatorStyle::White) {
+            [_view setIndicatorStyle:@"white"];
+        } else {
+            [_view setIndicatorStyle:@"default"];
+        }
+    }
+
+    NSMutableDictionary* source = [[NSMutableDictionary alloc] init];
+    if (!newViewProps.newSource.uri.empty()) {
+        [source setValue:RCTNSStringFromString(newViewProps.newSource.uri) forKey:@"uri"];
+    }
+    NSMutableDictionary* headers = [[NSMutableDictionary alloc] init];
+    for (auto & element : newViewProps.newSource.headers) {
+        [headers setValue:RCTNSStringFromString(element.value) forKey:RCTNSStringFromString(element.name)];
+    }
+    if (headers.count > 0) {
+        [source setObject:headers forKey:@"headers"];
+    }
+    if (!newViewProps.newSource.baseUrl.empty()) {
+        [source setValue:RCTNSStringFromString(newViewProps.newSource.baseUrl) forKey:@"baseUrl"];
+    }
+    if (!newViewProps.newSource.body.empty()) {
+        [source setValue:RCTNSStringFromString(newViewProps.newSource.body) forKey:@"body"];
+    }
+    if (!newViewProps.newSource.html.empty()) {
+        [source setValue:RCTNSStringFromString(newViewProps.newSource.html) forKey:@"html"];
+    }
+    if (!newViewProps.newSource.method.empty()) {
+        [source setValue:RCTNSStringFromString(newViewProps.newSource.method) forKey:@"method"];
+    }
+    [_view setSource:source];
+
+    [super updateProps:props oldProps:oldProps];
+}
+
+- (void)handleCommand:(nonnull const NSString *)commandName args:(nonnull const NSArray *)args {
+    RCTRNNWebViewHandleCommand(self, commandName, args);
+}
+
+
+Class<RCTComponentViewProtocol> RNNWebViewCls(void)
+{
+    return RNNWebView.class;
+}
+
+- (void)goBack {
+    [_view goBack];
+}
+
+- (void)goForward {
+    [_view goForward];
+}
+
+- (void)injectJavaScript:(nonnull NSString *)javascript {
+    [_view injectJavaScript:javascript];
+}
+
+- (void)loadUrl:(nonnull NSString *)url {
+    // android only
+}
+
+- (void)postMessage:(nonnull NSString *)data {
+    [_view postMessage:data];
+}
+
+- (void)reload {
+    [_view reload];
+}
+
+- (void)requestFocus {
+    [_view requestFocus];
+}
+
+- (void)stopLoading {
+    [_view stopLoading];
+}
+
+- (void)clearFormData {
+    // android only
+}
+
+- (void)clearCache:(BOOL)includeDiskFiles {
+    [_view clearCache:includeDiskFiles];
+}
+
+- (void)clearHistory {
+    // android only
+}
+
+@end
