@@ -59,7 +59,8 @@ The adapters fill it differently: `next` from Next's `routes-manifest.json`, `sp
 
 ## Resolving a path
 
-Given the request's percent-encoded path, `isFile(path)` from the file source, and the table:
+Given the request's percent-encoded path, the table, and `isFile(path)` from the file source, in
+that order in every port (`resolveRoute(path, table, isFile)`):
 
 1. Strip trailing slashes, except for `/`. If the path isn't `/` and is a file, serve it.
 2. Treat `/` as `/index`.
