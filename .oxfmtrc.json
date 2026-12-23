@@ -1,0 +1,13 @@
+{
+  "printWidth": 100,
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/build/**",
+    "**/.next/**",
+    "**/out/**",
+    "**/.gradle/**",
+    "**/.build/**",
+    "bun.lock",
+    "native"
+  ]
+}

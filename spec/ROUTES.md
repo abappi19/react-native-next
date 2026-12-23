@@ -14,9 +14,9 @@ How a host serves the exported web app and maps each request path to a file. Eve
 
 ## Origins
 
-| Platform | Origin                     | How it's served                                   |
-| -------- | -------------------------- | ------------------------------------------------- |
-| iOS      | `inlayer://localhost`       | a `WKURLSchemeHandler` for the `inlayer` scheme    |
+| Platform | Origin                      | How it's served                                   |
+| -------- | --------------------------- | ------------------------------------------------- |
+| iOS      | `inlayer://localhost`       | a `WKURLSchemeHandler` for the `inlayer` scheme   |
 | Android  | `https://inlayer.localhost` | `shouldInterceptRequest` on the web view's client |
 
 Both are secure contexts, stay the same on every launch (so storage survives), and can't be reached

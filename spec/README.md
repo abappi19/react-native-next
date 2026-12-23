@@ -7,7 +7,7 @@ new framework starts here.
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | `ROUTES.md`              | Serving the exported web app: origins, the route table, resolving a path, responses             |
 | `RPC.md`                 | The bridge protocol: transport, messages, `$` methods, errors, checks, handshake, contract file |
-| `WEB-BUILD.md`           | The web build: the inlayer switch and the `.inlayer.*` file variants                              |
+| `WEB-BUILD.md`           | The web build: the inlayer switch and the `.inlayer.*` file variants                            |
 | `fixtures/routes/*.json` | Resolver cases for the `next`, `spa` and `static` adapters                                      |
 | `fixtures/rpc.json`      | Receiver cases for the bridge protocol                                                          |
 

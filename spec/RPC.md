@@ -64,8 +64,8 @@ and always gets exactly one result or error.
 Method names match `^\$?[A-Za-z_][A-Za-z0-9_]*$`. Names starting with `inlayer:` or `$inlayer:` are
 reserved for the protocol:
 
-| Method             | Direction   | Args                    | Meaning                                    |
-| ------------------ | ----------- | ----------------------- | ------------------------------------------ |
+| Method              | Direction   | Args                    | Meaning                                    |
+| ------------------- | ----------- | ----------------------- | ------------------------------------------ |
 | `$inlayer:navigate` | host → page | `[path]`                | Client-side navigation to `path`           |
 | `$inlayer:error`    | page → host | `[{ message, stack? }]` | An uncaught error or rejection in the page |
 
@@ -78,7 +78,7 @@ reserved for the protocol:
 | `HANDLER_FAILED` | receiver  | The handler threw or rejected. `message` is the error's message                                                   |
 | `VERSION`        | receiver  | `v` isn't a version the receiver speaks                                                                           |
 | `TIMEOUT`        | caller    | No answer in time (30 seconds by default). The call is dropped                                                    |
-| `UNAVAILABLE`    | caller    | The page called the host outside an app (no `__inlayerTransport`). The call fails at once                          |
+| `UNAVAILABLE`    | caller    | The page called the host outside an app (no `__inlayerTransport`). The call fails at once                         |
 
 The receiver checks in this order: version, origin and frame, method, handler. A failed check on a
 call with an `id` gets an error reply. A failed check on a signal is dropped.
