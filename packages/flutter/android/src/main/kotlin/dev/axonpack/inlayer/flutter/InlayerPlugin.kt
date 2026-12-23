@@ -59,6 +59,8 @@ private class InlayerPlatformView(
   init {
     webView.settings.javaScriptEnabled = true
     webView.settings.domStorageEnabled = true
+    // Everything is served from the app's origin; the page never needs file:// (on before API 30).
+    webView.settings.allowFileAccess = false
     val origin = args["origin"] as? String ?: InlayerRequestInterceptor.ORIGIN
     bridge = InlayerBridge(webView, origin, onLoad = { channel.invokeMethod("pageStarted", null) }) { text, sender ->
       channel.invokeMethod("message", mapOf("text" to text, "origin" to sender.origin, "mainFrame" to sender.isMainFrame))
