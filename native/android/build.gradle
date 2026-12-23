@@ -1,0 +1,25 @@
+// The framework-free Android core: the resolver, the request interceptor and the bridge transport.
+// Hosts (the React Native package, the Flutter plugin) compile these sources into their own library.
+plugins {
+  id 'com.android.library' version '9.2.1'
+}
+
+android {
+  namespace 'dev.axonpack.inlaid'
+  compileSdk 36
+
+  defaultConfig {
+    minSdk 24
+  }
+
+  sourceSets {
+    test.resources.srcDirs += '../../spec/fixtures'
+  }
+}
+
+dependencies {
+  implementation 'androidx.webkit:webkit:1.14.0'
+
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.json:json:20240303'
+}
