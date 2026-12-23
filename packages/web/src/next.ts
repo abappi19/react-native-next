@@ -1,7 +1,7 @@
 import { isInlayerBuild, VARIANT_EXTENSIONS } from "./consts/build.const.js";
 import { PLACEHOLDER } from "./consts/route.const.js";
 
-type WebpackConfig = { resolve?: { extensions?: string[] } };
+type WebpackConfig = { resolve?: { extensions?: string[] }; cache?: unknown };
 type NextConfig = {
   images?: Record<string, unknown>;
   turbopack?: { resolveExtensions?: string[] } & Record<string, unknown>;
@@ -36,6 +36,11 @@ export function withInlayer<T extends NextConfig>(config: T): T & NextConfig {
         ...result.resolve,
         extensions: [...VARIANT_EXTENSIONS, ...(result.resolve?.extensions ?? [])],
       };
+      // Its own persistent cache, so a browser build in the same folder never hands it stale modules.
+      if (result.cache && typeof result.cache === "object") {
+        const cache = result.cache as { name?: string };
+        result.cache = { ...cache, name: `${cache.name ?? "default"}-inlayer` };
+      }
       return result;
     },
   };

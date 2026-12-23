@@ -12,5 +12,6 @@ export const DEFAULT_CSP = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self' https: wss:",
+  "worker-src 'self' blob:",
   "frame-ancestors 'none'",
 ].join("; ");

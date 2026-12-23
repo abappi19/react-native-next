@@ -1,5 +1,6 @@
-// Builds the site four ways (browser and inlayer, Turbopack and webpack) and checks which
-// platform module each one used: platform.ts in the browser build, platform.inlayer.ts in the app.
+// Builds the site browser, inlayer, then browser again in one folder, with Turbopack and with
+// webpack, and checks which platform module each build used: platform.ts in the browser build,
+// platform.inlayer.ts in the app. Building in turn catches a cache that mixes the two.
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,7 +15,7 @@ const chunks = () => {
 
 let failed = false;
 for (const bundler of ["--turbopack", "--webpack"]) {
-  for (const inlayer of [false, true]) {
+  for (const inlayer of [false, true, false]) {
     const env = { ...process.env, INLAYER: inlayer ? "1" : "0" };
     execFileSync("npx", ["next", "build", bundler], { env, stdio: "ignore" });
     const code = chunks();

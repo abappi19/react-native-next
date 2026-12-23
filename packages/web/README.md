@@ -86,7 +86,9 @@ export default withInlayer({});
 ```
 
 In an inlayer build, `withInlayer` switches to a static export with unoptimized images and adds the
-`.inlayer.*` extensions for webpack and Turbopack. Every other build gets your config unchanged.
+`.inlayer.*` extensions for webpack and Turbopack. It also gives webpack's build cache its own
+name, so a browser build and an inlayer build in the same folder never reuse each other's modules.
+Every other build gets your config unchanged.
 
 Each App Router page with a dynamic segment exports one placeholder page, which the app serves for
 every value:
@@ -147,6 +149,51 @@ The `satisfies` line keeps the two files' exports in step. For HTML, `index.inla
 `index.html` in a Vite build, and the host swaps any `x.inlayer.html` for `x.html` when it copies the
 export into the app.
 
+### Moving code that uses a package
+
+Variants swap only your own relative imports, never a package import such as `some-sdk`. To change
+what a package does in the app, put every use of it behind one file of your own, and give that file
+a variant:
+
+```ts
+// storage.ts: the browser build
+import { get, set } from "some-sdk";
+export const storage = { get, set };
+
+// storage.inlayer.ts: the app build
+import { bridge } from "./bridge";
+export const storage = {
+  get: (key: string) => bridge.native.getItem(key),
+  set: (key: string, value: string) => bridge.native.setItem(key, value),
+} satisfies typeof import("./storage").storage;
+```
+
+The rest of the code imports `./storage` and never the package.
+
+### Events from the app
+
+For events the app pushes to the page (battery level, push messages), add one `$` method to `web`
+and fan it out in the page:
+
+```ts
+// bridge.ts
+web: { $event(name: string, data: unknown): void }
+
+// events.ts
+const listeners = new Map<string, Set<(data: unknown) => void>>();
+
+export function on(name: string, listener: (data: unknown) => void) {
+  const set = listeners.get(name) ?? new Set();
+  listeners.set(name, set.add(listener));
+  return () => set.delete(listener);
+}
+
+export const $event = (name: string, data: unknown) =>
+  listeners.get(name)?.forEach((listener) => listener(data));
+```
+
+Pass `$event` in `web` when you call `inlayer`, and the app sends with `bridge.web.$event("battery", 80)`.
+
 ## CLI
 
 ```
@@ -159,12 +206,27 @@ inlayer build <next|spa|static> [--out <dir>] [--csp <policy>] [--contract <file
 | `spa`          |                             | Runs `npm run build`; unknown paths get `index.html`                 |
 | `static`       |                             | Runs `npm run build`; unknown paths get `404.html`                   |
 | `--out`        | `out` for next, else `dist` | The export folder                                                    |
-| `--csp`        | a strict same-origin policy | The Content Security Policy sent with every HTML page                |
+| `--csp`        | the policy below            | The Content Security Policy sent with every HTML page                |
 | `--contract`   |                             | Writes `_inlayer/contract.json` with the method names from this file |
 | `--skip-build` |                             | Uses the export already on disk                                      |
 
 It writes `_inlayer/routes.json` into the export. It exits with 1 when the export is missing or a
 dynamic page wasn't exported, and with 2 on bad usage.
+
+### Content Security Policy
+
+Every HTML page is served with this policy unless you pass `--csp`:
+
+```
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'
+```
+
+`--csp` replaces the whole policy, so start from this one and add what the app needs. For
+WebAssembly, add `'wasm-unsafe-eval'` to `script-src`. For scripts from a CDN, add its origin:
+
+```sh
+npx inlayer build next --csp "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.example.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'"
+```
 
 ## Sharing the contract between repos
 
