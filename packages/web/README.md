@@ -149,6 +149,51 @@ The `satisfies` line keeps the two files' exports in step. For HTML, `index.inla
 `index.html` in a Vite build, and the host swaps any `x.inlayer.html` for `x.html` when it copies the
 export into the app.
 
+### Moving code that uses a package
+
+Variants swap only your own relative imports, never a package import such as `some-sdk`. To change
+what a package does in the app, put every use of it behind one file of your own, and give that file
+a variant:
+
+```ts
+// storage.ts: the browser build
+import { get, set } from "some-sdk";
+export const storage = { get, set };
+
+// storage.inlayer.ts: the app build
+import { bridge } from "./bridge";
+export const storage = {
+  get: (key: string) => bridge.native.getItem(key),
+  set: (key: string, value: string) => bridge.native.setItem(key, value),
+} satisfies typeof import("./storage").storage;
+```
+
+The rest of the code imports `./storage` and never the package.
+
+### Events from the app
+
+For events the app pushes to the page (battery level, push messages), add one `$` method to `web`
+and fan it out in the page:
+
+```ts
+// bridge.ts
+web: { $event(name: string, data: unknown): void }
+
+// events.ts
+const listeners = new Map<string, Set<(data: unknown) => void>>();
+
+export function on(name: string, listener: (data: unknown) => void) {
+  const set = listeners.get(name) ?? new Set();
+  listeners.set(name, set.add(listener));
+  return () => set.delete(listener);
+}
+
+export const $event = (name: string, data: unknown) =>
+  listeners.get(name)?.forEach((listener) => listener(data));
+```
+
+Pass `$event` in `web` when you call `inlayer`, and the app sends with `bridge.web.$event("battery", 80)`.
+
 ## CLI
 
 ```
