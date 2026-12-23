@@ -1,2 +1,8 @@
 node_modules/
+build/
 .DS_Store
+# Native builds
+.gradle/
+.build/
+.swiftpm/
+local.properties

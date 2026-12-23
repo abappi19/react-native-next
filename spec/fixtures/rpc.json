@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "origin": "https://inlaid.localhost",
+  "handlers": ["echo", "fail", "$log"],
+  "cases": [
+    {
+      "name": "call returns the handler's value",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"id\":\"1\",\"method\":\"echo\",\"args\":[\"hi\"]}",
+      "reply": {
+        "v": 1,
+        "id": "1",
+        "ok": true,
+        "value": "hi"
+      },
+      "calls": [["echo", ["hi"]]]
+    },
+    {
+      "name": "missing args means none",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"id\":\"2\",\"method\":\"echo\"}",
+      "reply": {
+        "v": 1,
+        "id": "2",
+        "ok": true
+      },
+      "calls": [["echo", []]]
+    },
+    {
+      "name": "handler error",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"id\":\"3\",\"method\":\"fail\",\"args\":[]}",
+      "reply": {
+        "v": 1,
+        "id": "3",
+        "ok": false,
+        "error": {
+          "code": "HANDLER_FAILED",
+          "message": "boom"
+        }
+      },
+      "calls": [["fail", []]]
+    },
+    {
+      "name": "unknown method",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"id\":\"4\",\"method\":\"missing\",\"args\":[]}",
+      "reply": {
+        "v": 1,
+        "id": "4",
+        "ok": false,
+        "error": {
+          "code": "UNKNOWN_METHOD"
+        }
+      },
+      "calls": []
+    },
+    {
+      "name": "inherited name is unknown",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"id\":\"5\",\"method\":\"toString\",\"args\":[]}",
+      "reply": {
+        "v": 1,
+        "id": "5",
+        "ok": false,
+        "error": {
+          "code": "UNKNOWN_METHOD"
+        }
+      },
+      "calls": []
+    },
+    {
+      "name": "prototype key is unknown",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"id\":\"6\",\"method\":\"__proto__\",\"args\":[]}",
+      "reply": {
+        "v": 1,
+        "id": "6",
+        "ok": false,
+        "error": {
+          "code": "UNKNOWN_METHOD"
+        }
+      },
+      "calls": []
+    },
+    {
+      "name": "signal runs and gets no reply",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"method\":\"$log\",\"args\":[\"x\",1]}",
+      "reply": null,
+      "calls": [["$log", ["x", 1]]]
+    },
+    {
+      "name": "signal with an id still gets no reply",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"id\":\"7\",\"method\":\"$log\",\"args\":[\"y\"]}",
+      "reply": null,
+      "calls": [["$log", ["y"]]]
+    },
+    {
+      "name": "unknown signal is dropped",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"method\":\"$missing\",\"args\":[]}",
+      "reply": null,
+      "calls": []
+    },
+    {
+      "name": "newer version on a call",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":2,\"id\":\"8\",\"method\":\"echo\",\"args\":[\"hi\"]}",
+      "reply": {
+        "v": 1,
+        "id": "8",
+        "ok": false,
+        "error": {
+          "code": "VERSION"
+        }
+      },
+      "calls": []
+    },
+    {
+      "name": "newer version on a signal",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":2,\"method\":\"$log\",\"args\":[\"z\"]}",
+      "reply": null,
+      "calls": []
+    },
+    {
+      "name": "other origin",
+      "from": {
+        "origin": "https://example.com",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"id\":\"9\",\"method\":\"echo\",\"args\":[\"hi\"]}",
+      "reply": {
+        "v": 1,
+        "id": "9",
+        "ok": false,
+        "error": {
+          "code": "FORBIDDEN"
+        }
+      },
+      "calls": []
+    },
+    {
+      "name": "frame inside the page",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": false
+      },
+      "message": "{\"v\":1,\"id\":\"10\",\"method\":\"echo\",\"args\":[\"hi\"]}",
+      "reply": {
+        "v": 1,
+        "id": "10",
+        "ok": false,
+        "error": {
+          "code": "FORBIDDEN"
+        }
+      },
+      "calls": []
+    },
+    {
+      "name": "signal from another origin is dropped",
+      "from": {
+        "origin": "https://example.com",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"method\":\"$log\",\"args\":[\"x\"]}",
+      "reply": null,
+      "calls": []
+    },
+    {
+      "name": "not JSON",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{not json",
+      "reply": null,
+      "calls": []
+    },
+    {
+      "name": "not an object",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "[1,2]",
+      "reply": null,
+      "calls": []
+    },
+    {
+      "name": "no version",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"id\":\"11\",\"method\":\"echo\",\"args\":[]}",
+      "reply": null,
+      "calls": []
+    },
+    {
+      "name": "args not an array",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"id\":\"12\",\"method\":\"echo\",\"args\":\"hi\"}",
+      "reply": null,
+      "calls": []
+    },
+    {
+      "name": "ready is not a call",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"ready\":true}",
+      "reply": null,
+      "calls": [],
+      "ready": true
+    },
+    {
+      "name": "page error report",
+      "from": {
+        "origin": "https://inlaid.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"method\":\"$inlaid:error\",\"args\":[{\"message\":\"boom\",\"stack\":\"at x\"}]}",
+      "reply": null,
+      "calls": [],
+      "webErrors": ["boom"]
+    }
+  ]
+}

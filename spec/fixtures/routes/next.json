@@ -1,0 +1,198 @@
+{
+  "manifest": [
+    {
+      "page": "/docs/[...slug]",
+      "regex": "^/docs/(.+?)(?:/)?$"
+    },
+    {
+      "page": "/items/[id]",
+      "regex": "^/items/([^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/legacy/[id]",
+      "regex": "^/legacy/([^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/shop/[[...opt]]",
+      "regex": "^/shop(?:/(.+?))?(?:/)?$"
+    }
+  ],
+  "files": [
+    "/404.html",
+    "/__next.__PAGE__.txt",
+    "/__next._tree.txt",
+    "/_next/static/chunks/app.js",
+    "/_not-found.html",
+    "/_not-found.txt",
+    "/_not-found/__next._not-found.__PAGE__.txt",
+    "/_not-found/__next._tree.txt",
+    "/docs/__inlaid__.html",
+    "/docs/__inlaid__.txt",
+    "/docs/__inlaid__/__next._tree.txt",
+    "/docs/__inlaid__/__next.docs.$c$slug.__PAGE__.txt",
+    "/index.html",
+    "/index.txt",
+    "/items/__inlaid__.html",
+    "/items/__inlaid__.txt",
+    "/items/__inlaid__/__next._tree.txt",
+    "/items/__inlaid__/__next.items.$d$id.__PAGE__.txt",
+    "/legacy/[id].html",
+    "/shop.html",
+    "/shop.txt",
+    "/shop/__next._tree.txt",
+    "/shop/__next.shop.$oc$opt.__PAGE__.txt",
+    "/shop/__inlaid__.html",
+    "/shop/__inlaid__.txt",
+    "/shop/__inlaid__/__next._tree.txt",
+    "/shop/__inlaid__/__next.shop.$oc$opt.__PAGE__.txt"
+  ],
+  "table": {
+    "version": 1,
+    "placeholder": "__inlaid__",
+    "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; frame-ancestors 'none'",
+    "routes": [
+      {
+        "page": "/docs/[...slug]",
+        "regex": "^/docs/(.+?)(?:/)?$",
+        "file": "/docs/__inlaid__",
+        "substitute": true
+      },
+      {
+        "page": "/items/[id]",
+        "regex": "^/items/([^/]+?)(?:/)?$",
+        "file": "/items/__inlaid__",
+        "substitute": true
+      },
+      {
+        "page": "/legacy/[id]",
+        "regex": "^/legacy/([^/]+?)(?:/)?$",
+        "file": "/legacy/[id]",
+        "substitute": false
+      },
+      {
+        "page": "/shop/[[...opt]]",
+        "regex": "^/shop(?:/(.+?))?(?:/)?$",
+        "file": "/shop/__inlaid__",
+        "emptyFile": "/shop",
+        "substitute": true
+      }
+    ]
+  },
+  "cases": [
+    {
+      "path": "/",
+      "file": "/index.html",
+      "status": 200
+    },
+    {
+      "path": "/index.txt",
+      "file": "/index.txt",
+      "status": 200
+    },
+    {
+      "path": "/__next._tree.txt",
+      "file": "/__next._tree.txt",
+      "status": 200
+    },
+    {
+      "path": "/_next/static/chunks/app.js",
+      "file": "/_next/static/chunks/app.js",
+      "status": 200
+    },
+    {
+      "path": "/items/123",
+      "file": "/items/__inlaid__.html",
+      "status": 200,
+      "value": "123"
+    },
+    {
+      "path": "/items/123/",
+      "file": "/items/__inlaid__.html",
+      "status": 200,
+      "value": "123"
+    },
+    {
+      "path": "/items/123.txt",
+      "file": "/items/__inlaid__.txt",
+      "status": 200,
+      "value": "123"
+    },
+    {
+      "path": "/items/123/__next._tree.txt",
+      "file": "/items/__inlaid__/__next._tree.txt",
+      "status": 200,
+      "value": "123"
+    },
+    {
+      "path": "/items/123/__next.items.$d$id.__PAGE__.txt",
+      "file": "/items/__inlaid__/__next.items.$d$id.__PAGE__.txt",
+      "status": 200,
+      "value": "123"
+    },
+    {
+      "path": "/items/a%22b",
+      "file": "/items/__inlaid__.html",
+      "status": 200,
+      "value": "a%22b"
+    },
+    {
+      "path": "/items/a\"b",
+      "file": "/items/__inlaid__.html",
+      "status": 200
+    },
+    {
+      "path": "/items/1/2",
+      "file": "/404.html",
+      "status": 404
+    },
+    {
+      "path": "/docs/a",
+      "file": "/docs/__inlaid__.html",
+      "status": 200,
+      "value": "a"
+    },
+    {
+      "path": "/docs/a/b/c",
+      "file": "/docs/__inlaid__.html",
+      "status": 200,
+      "value": "a/b/c"
+    },
+    {
+      "path": "/shop",
+      "file": "/shop.html",
+      "status": 200
+    },
+    {
+      "path": "/shop/x",
+      "file": "/shop/__inlaid__.html",
+      "status": 200,
+      "value": "x"
+    },
+    {
+      "path": "/shop/x/y.txt",
+      "file": "/shop/__inlaid__.txt",
+      "status": 200,
+      "value": "x/y"
+    },
+    {
+      "path": "/legacy/7",
+      "file": "/legacy/[id].html",
+      "status": 200
+    },
+    {
+      "path": "/_not-found",
+      "file": "/_not-found.html",
+      "status": 200
+    },
+    {
+      "path": "/nope",
+      "file": "/404.html",
+      "status": 404
+    },
+    {
+      "path": "/favicon.ico",
+      "file": "/404.html",
+      "status": 404
+    }
+  ]
+}
