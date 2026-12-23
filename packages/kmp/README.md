@@ -89,7 +89,22 @@ fun WebScreen() {
 
 - Android back walks the page's history while there is any, and the iOS swipe-back gesture is on.
 - On iOS the page is visible to VoiceOver and to UI test tools.
+- On Android, `media` decides what the page may do with the camera and microphone (see below).
 - `state.navigate("/items/7")` moves the page with the web app's own router. `state.goBack()` goes back in the page's history and returns false when there's nothing to go back to.
+
+## Camera and microphone
+
+On Android the page's `getUserMedia` goes through `media`:
+
+| `MediaPolicy`      | What happens                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `Deny`             | Every request is refused                                                                                   |
+| `Prompt` (default) | Android asks for a missing `CAMERA` or `RECORD_AUDIO` permission, then the page gets what the user allowed |
+| `Grant`            | The page gets what the app already holds, with no prompt                                                   |
+
+Only the app origin is granted. Declare `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` in your app's manifest for whatever the page uses; the library doesn't add them. The prompt goes through the hosting activity's `ActivityResultRegistry`, which any `ComponentActivity` has.
+
+On iOS, `media` does nothing: the package has no permission hook there yet. See `spec/ROUTES.md` in the repo for camera support on iOS.
 
 ## The bridge
 
@@ -126,10 +141,15 @@ fun InlayerView(
     modifier: Modifier = Modifier,
     rules: List<RouteRule> = emptyList(),
     onNativeRoute: (path: String) -> Unit = {},
+    media: MediaPolicy = MediaPolicy.Prompt,
 )
 ```
 
-Shows the bundled `inlayer-www` folder from the app origin, opening at `state.initialPath`, with `bridge` connected to the page.
+Shows the bundled `inlayer-www` folder from the app origin, opening at `state.initialPath`, with `bridge` connected to the page. `media` answers the page's camera and microphone requests on Android (see [Camera and microphone](#camera-and-microphone)); iOS ignores it.
+
+### `MediaPolicy`
+
+`enum class MediaPolicy { Deny, Prompt, Grant }`. What the page may do with the camera and microphone on Android.
 
 ### `InlayerState` and `rememberInlayerState`
 
@@ -179,7 +199,7 @@ Thrown by `call` and `callJson`. `code` is `TIMEOUT`, `HANDLER_FAILED`, `UNKNOWN
 
 ### Android core classes
 
-On Android the package also exposes the shared native core it's built on: `InlayerRequestInterceptor`, `InlayerFiles`, `InlayerBridge`, `InlayerSender`, `RouteResolver`, `RouteTable`, `Resolution` and `parseRouteTable`. They serve and connect a `WebView` you create yourself; `native/README.md` describes them.
+On Android the package also exposes the shared native core it's built on: `InlayerRequestInterceptor`, `InlayerFiles`, `InlayerBridge`, `InlayerSender`, `InlayerMedia`, `InlayerMediaPolicy`, `InlayerMediaDecision`, `RouteResolver`, `RouteTable`, `Resolution` and `parseRouteTable`. They serve and connect a `WebView` you create yourself; `native/README.md` describes them.
 
 ## Example
 
@@ -191,6 +211,7 @@ cd packages/kmp
 ./gradlew -p example :androidApp:installDebug            # Android
 open example/iosApp/iosApp.xcodeproj                     # iOS, then run in Xcode
 maestro test example/e2e/bridge-and-routing.yaml         # the end-to-end flow, on either
+maestro test example/e2e/media-android.yaml              # the media policy, Android only
 ```
 
 ## Development

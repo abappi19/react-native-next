@@ -46,6 +46,37 @@ public final class dev/axonpack/inlayer/InlayerFiles$Companion {
 	public static synthetic fun assets$default (Ldev/axonpack/inlayer/InlayerFiles$Companion;Landroid/content/res/AssetManager;Ljava/lang/String;ILjava/lang/Object;)Ldev/axonpack/inlayer/InlayerFiles;
 }
 
+public final class dev/axonpack/inlayer/InlayerMedia {
+	public static final field $stable I
+	public static final field INSTANCE Ldev/axonpack/inlayer/InlayerMedia;
+	public final fun decide (Ldev/axonpack/inlayer/InlayerMediaPolicy;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/String;)Ldev/axonpack/inlayer/InlayerMediaDecision;
+	public static synthetic fun decide$default (Ldev/axonpack/inlayer/InlayerMedia;Ldev/axonpack/inlayer/InlayerMediaPolicy;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/String;ILjava/lang/Object;)Ldev/axonpack/inlayer/InlayerMediaDecision;
+	public final fun onPermissionRequest (Landroid/webkit/PermissionRequest;Ldev/axonpack/inlayer/InlayerMediaPolicy;Landroid/content/Context;Lkotlin/jvm/functions/Function2;)V
+}
+
+public final class dev/axonpack/inlayer/InlayerMediaDecision {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Ldev/axonpack/inlayer/InlayerMediaDecision;
+	public static synthetic fun copy$default (Ldev/axonpack/inlayer/InlayerMediaDecision;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Ldev/axonpack/inlayer/InlayerMediaDecision;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAsk ()Ljava/util/List;
+	public final fun getGrant ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/axonpack/inlayer/InlayerMediaPolicy : java/lang/Enum {
+	public static final field DENY Ldev/axonpack/inlayer/InlayerMediaPolicy;
+	public static final field GRANT Ldev/axonpack/inlayer/InlayerMediaPolicy;
+	public static final field PROMPT Ldev/axonpack/inlayer/InlayerMediaPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/axonpack/inlayer/InlayerMediaPolicy;
+	public static fun values ()[Ldev/axonpack/inlayer/InlayerMediaPolicy;
+}
+
 public final class dev/axonpack/inlayer/InlayerRequestInterceptor {
 	public static final field $stable I
 	public static final field Companion Ldev/axonpack/inlayer/InlayerRequestInterceptor$Companion;
@@ -85,7 +116,16 @@ public final class dev/axonpack/inlayer/InlayerStateKt {
 }
 
 public final class dev/axonpack/inlayer/InlayerView_androidKt {
-	public static final fun InlayerView (Ldev/axonpack/inlayer/InlayerState;Ldev/axonpack/inlayer/Bridge;Landroidx/compose/ui/Modifier;Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun InlayerView (Ldev/axonpack/inlayer/InlayerState;Ldev/axonpack/inlayer/Bridge;Landroidx/compose/ui/Modifier;Ljava/util/List;Lkotlin/jvm/functions/Function1;Ldev/axonpack/inlayer/MediaPolicy;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class dev/axonpack/inlayer/MediaPolicy : java/lang/Enum {
+	public static final field Deny Ldev/axonpack/inlayer/MediaPolicy;
+	public static final field Grant Ldev/axonpack/inlayer/MediaPolicy;
+	public static final field Prompt Ldev/axonpack/inlayer/MediaPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/axonpack/inlayer/MediaPolicy;
+	public static fun values ()[Ldev/axonpack/inlayer/MediaPolicy;
 }
 
 public final class dev/axonpack/inlayer/Resolution {

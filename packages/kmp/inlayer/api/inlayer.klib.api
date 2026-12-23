@@ -6,6 +6,18 @@
 // - Show declarations: true
 
 // Library unique name: <inlayer-kmp:inlayer>
+final enum class dev.axonpack.inlayer/MediaPolicy : kotlin/Enum<dev.axonpack.inlayer/MediaPolicy> { // dev.axonpack.inlayer/MediaPolicy|null[0]
+    enum entry Deny // dev.axonpack.inlayer/MediaPolicy.Deny|null[0]
+    enum entry Grant // dev.axonpack.inlayer/MediaPolicy.Grant|null[0]
+    enum entry Prompt // dev.axonpack.inlayer/MediaPolicy.Prompt|null[0]
+
+    final val entries // dev.axonpack.inlayer/MediaPolicy.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.axonpack.inlayer/MediaPolicy> // dev.axonpack.inlayer/MediaPolicy.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): dev.axonpack.inlayer/MediaPolicy // dev.axonpack.inlayer/MediaPolicy.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<dev.axonpack.inlayer/MediaPolicy> // dev.axonpack.inlayer/MediaPolicy.values|values#static(){}[0]
+}
+
 final enum class dev.axonpack.inlayer/RouteTarget : kotlin/Enum<dev.axonpack.inlayer/RouteTarget> { // dev.axonpack.inlayer/RouteTarget|null[0]
     enum entry External // dev.axonpack.inlayer/RouteTarget.External|null[0]
     enum entry Native // dev.axonpack.inlayer/RouteTarget.Native|null[0]
@@ -149,7 +161,7 @@ final val dev.axonpack.inlayer/dev_axonpack_inlayer_RouteRule$stableprop // dev.
 final val dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable$stableprop|#static{}dev_axonpack_inlayer_RouteTable$stableprop[0]
 final val dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable_Route$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable_Route$stableprop|#static{}dev_axonpack_inlayer_RouteTable_Route$stableprop[0]
 
-final fun dev.axonpack.inlayer/InlayerView(dev.axonpack.inlayer/InlayerState, dev.axonpack.inlayer/Bridge, androidx.compose.ui/Modifier?, kotlin.collections/List<dev.axonpack.inlayer/RouteRule>?, kotlin/Function1<kotlin/String, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // dev.axonpack.inlayer/InlayerView|InlayerView(dev.axonpack.inlayer.InlayerState;dev.axonpack.inlayer.Bridge;androidx.compose.ui.Modifier?;kotlin.collections.List<dev.axonpack.inlayer.RouteRule>?;kotlin.Function1<kotlin.String,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun dev.axonpack.inlayer/InlayerView(dev.axonpack.inlayer/InlayerState, dev.axonpack.inlayer/Bridge, androidx.compose.ui/Modifier?, kotlin.collections/List<dev.axonpack.inlayer/RouteRule>?, kotlin/Function1<kotlin/String, kotlin/Unit>?, dev.axonpack.inlayer/MediaPolicy?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // dev.axonpack.inlayer/InlayerView|InlayerView(dev.axonpack.inlayer.InlayerState;dev.axonpack.inlayer.Bridge;androidx.compose.ui.Modifier?;kotlin.collections.List<dev.axonpack.inlayer.RouteRule>?;kotlin.Function1<kotlin.String,kotlin.Unit>?;dev.axonpack.inlayer.MediaPolicy?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun dev.axonpack.inlayer/dev_axonpack_inlayer_Args$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_Args$stableprop_getter|dev_axonpack_inlayer_Args$stableprop_getter(){}[0]
 final fun dev.axonpack.inlayer/dev_axonpack_inlayer_Bridge$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_Bridge$stableprop_getter|dev_axonpack_inlayer_Bridge$stableprop_getter(){}[0]
 final fun dev.axonpack.inlayer/dev_axonpack_inlayer_BridgeException$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_BridgeException$stableprop_getter|dev_axonpack_inlayer_BridgeException$stableprop_getter(){}[0]
