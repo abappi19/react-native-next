@@ -6,3 +6,8 @@ build/
 .build/
 .swiftpm/
 local.properties
+*.tsbuildinfo
+# Web exports
+example/web/.next/
+example/web/out/
+example/web/next-env.d.ts

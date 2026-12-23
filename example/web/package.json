@@ -1,0 +1,21 @@
+{
+  "name": "inlayer-example-web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "inlayer build next --contract bridge.ts",
+    "build:browser": "next build",
+    "check:variants": "node scripts/check-variants.mjs"
+  },
+  "dependencies": {
+    "@inlayer/web": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.3.0",
+    "typescript": "5.9.2"
+  }
+}
