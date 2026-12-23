@@ -3,6 +3,17 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+// The web app's export, bundled as assets/inlaid-www. x.inlaid.html replaces x.html (spec/WEB-BUILD.md).
+val webOut = file("../../../../examples/next/out") // the shared example web app
+val inlaidWww by tasks.registering(Sync::class) {
+    from(webOut) {
+        exclude { it.name.endsWith(".html") && File(it.file.parentFile, it.name.replace(Regex("\\.html$"), ".inlaid.html")).exists() }
+        rename("(.*)\\.inlaid\\.html", "$1.html")
+    }
+    into(layout.buildDirectory.dir("inlaid/inlaid-www"))
+}
+tasks.named("preBuild") { dependsOn(inlaidWww) }
+
 android {
     namespace = "dev.axonpack.inlaid.example"
     // Compose 1.13 needs API 37.1.
@@ -15,6 +26,7 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+    sourceSets.getByName("main").assets.directories += "build/inlaid"
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

@@ -98,6 +98,7 @@
 				7555FF77242A565900829871 /* Sources */,
 				B92378962B6B1156000C7307 /* Frameworks */,
 				7555FF79242A565900829871 /* Resources */,
+				1A1A1A1A2F00000000C0FFEE /* Bundle Web App */,
 			);
 			buildRules = (
 			);
@@ -176,6 +177,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/../..\"\n./gradlew -p example :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+		1A1A1A1A2F00000000C0FFEE /* Bundle Web App */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Bundle Web App";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The web app's export, bundled as inlaid-www. x.inlaid.html replaces x.html (spec/WEB-BUILD.md).\nsrc=\"$SRCROOT/../../../../examples/next/out\"\ndest=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/inlaid-www\"\nrm -rf \"$dest\" && cp -R \"$src\" \"$dest\"\nfind \"$dest\" -name '*.inlaid.html' | while read -r f; do mv \"$f\" \"${f%.inlaid.html}.html\"; done\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
