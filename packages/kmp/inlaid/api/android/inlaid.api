@@ -59,6 +59,21 @@ public final class dev/axonpack/inlaid/InlaidRequestInterceptor {
 public final class dev/axonpack/inlaid/InlaidRequestInterceptor$Companion {
 }
 
+public final class dev/axonpack/inlaid/InlaidState {
+	public static final field $stable I
+	public final fun getInitialPath ()Ljava/lang/String;
+	public final fun goBack ()Z
+	public final fun navigate (Ljava/lang/String;)V
+}
+
+public final class dev/axonpack/inlaid/InlaidStateKt {
+	public static final fun rememberInlaidState (Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Ldev/axonpack/inlaid/InlaidState;
+}
+
+public final class dev/axonpack/inlaid/InlaidView_androidKt {
+	public static final fun InlaidView (Ldev/axonpack/inlaid/InlaidState;Ldev/axonpack/inlaid/Bridge;Landroidx/compose/ui/Modifier;Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class dev/axonpack/inlaid/Resolution {
 	public static final field $stable I
 	public fun <init> (Ljava/lang/String;ILjava/lang/String;)V
@@ -80,6 +95,13 @@ public final class dev/axonpack/inlaid/RouteResolver {
 	public static final field $stable I
 	public static final field INSTANCE Ldev/axonpack/inlaid/RouteResolver;
 	public final fun resolve (Ljava/lang/String;Ldev/axonpack/inlaid/RouteTable;Lkotlin/jvm/functions/Function1;)Ldev/axonpack/inlaid/Resolution;
+}
+
+public final class dev/axonpack/inlaid/RouteRule {
+	public static final field $stable I
+	public fun <init> (Lkotlin/text/Regex;Ldev/axonpack/inlaid/RouteTarget;)V
+	public final fun getMatch ()Lkotlin/text/Regex;
+	public final fun getTarget ()Ldev/axonpack/inlaid/RouteTarget;
 }
 
 public final class dev/axonpack/inlaid/RouteTable {
@@ -121,5 +143,14 @@ public final class dev/axonpack/inlaid/RouteTable$Route {
 
 public final class dev/axonpack/inlaid/RouteTableJsonKt {
 	public static final fun parseRouteTable (Ljava/lang/String;)Ldev/axonpack/inlaid/RouteTable;
+}
+
+public final class dev/axonpack/inlaid/RouteTarget : java/lang/Enum {
+	public static final field External Ldev/axonpack/inlaid/RouteTarget;
+	public static final field Native Ldev/axonpack/inlaid/RouteTarget;
+	public static final field Web Ldev/axonpack/inlaid/RouteTarget;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/axonpack/inlaid/RouteTarget;
+	public static fun values ()[Ldev/axonpack/inlaid/RouteTarget;
 }
 

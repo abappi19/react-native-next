@@ -6,6 +6,18 @@
 // - Show declarations: true
 
 // Library unique name: <inlaid-kmp:inlaid>
+final enum class dev.axonpack.inlaid/RouteTarget : kotlin/Enum<dev.axonpack.inlaid/RouteTarget> { // dev.axonpack.inlaid/RouteTarget|null[0]
+    enum entry External // dev.axonpack.inlaid/RouteTarget.External|null[0]
+    enum entry Native // dev.axonpack.inlaid/RouteTarget.Native|null[0]
+    enum entry Web // dev.axonpack.inlaid/RouteTarget.Web|null[0]
+
+    final val entries // dev.axonpack.inlaid/RouteTarget.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.axonpack.inlaid/RouteTarget> // dev.axonpack.inlaid/RouteTarget.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): dev.axonpack.inlaid/RouteTarget // dev.axonpack.inlaid/RouteTarget.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<dev.axonpack.inlaid/RouteTarget> // dev.axonpack.inlaid/RouteTarget.values|values#static(){}[0]
+}
+
 final class dev.axonpack.inlaid/Args { // dev.axonpack.inlaid/Args|null[0]
     constructor <init>(kotlinx.serialization.json/JsonArray) // dev.axonpack.inlaid/Args.<init>|<init>(kotlinx.serialization.json.JsonArray){}[0]
 
@@ -43,6 +55,14 @@ final class dev.axonpack.inlaid/BridgeException : kotlin/Exception { // dev.axon
         final fun <get-code>(): kotlin/String // dev.axonpack.inlaid/BridgeException.code.<get-code>|<get-code>(){}[0]
 }
 
+final class dev.axonpack.inlaid/InlaidState { // dev.axonpack.inlaid/InlaidState|null[0]
+    final val initialPath // dev.axonpack.inlaid/InlaidState.initialPath|{}initialPath[0]
+        final fun <get-initialPath>(): kotlin/String // dev.axonpack.inlaid/InlaidState.initialPath.<get-initialPath>|<get-initialPath>(){}[0]
+
+    final fun goBack(): kotlin/Boolean // dev.axonpack.inlaid/InlaidState.goBack|goBack(){}[0]
+    final fun navigate(kotlin/String) // dev.axonpack.inlaid/InlaidState.navigate|navigate(kotlin.String){}[0]
+}
+
 final class dev.axonpack.inlaid/Resolution { // dev.axonpack.inlaid/Resolution|null[0]
     constructor <init>(kotlin/String, kotlin/Int, kotlin/String? = ...) // dev.axonpack.inlaid/Resolution.<init>|<init>(kotlin.String;kotlin.Int;kotlin.String?){}[0]
 
@@ -60,6 +80,15 @@ final class dev.axonpack.inlaid/Resolution { // dev.axonpack.inlaid/Resolution|n
     final fun equals(kotlin/Any?): kotlin/Boolean // dev.axonpack.inlaid/Resolution.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // dev.axonpack.inlaid/Resolution.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // dev.axonpack.inlaid/Resolution.toString|toString(){}[0]
+}
+
+final class dev.axonpack.inlaid/RouteRule { // dev.axonpack.inlaid/RouteRule|null[0]
+    constructor <init>(kotlin.text/Regex, dev.axonpack.inlaid/RouteTarget) // dev.axonpack.inlaid/RouteRule.<init>|<init>(kotlin.text.Regex;dev.axonpack.inlaid.RouteTarget){}[0]
+
+    final val match // dev.axonpack.inlaid/RouteRule.match|{}match[0]
+        final fun <get-match>(): kotlin.text/Regex // dev.axonpack.inlaid/RouteRule.match.<get-match>|<get-match>(){}[0]
+    final val target // dev.axonpack.inlaid/RouteRule.target|{}target[0]
+        final fun <get-target>(): dev.axonpack.inlaid/RouteTarget // dev.axonpack.inlaid/RouteRule.target.<get-target>|<get-target>(){}[0]
 }
 
 final class dev.axonpack.inlaid/RouteTable { // dev.axonpack.inlaid/RouteTable|null[0]
@@ -113,17 +142,23 @@ final object dev.axonpack.inlaid/RouteResolver { // dev.axonpack.inlaid/RouteRes
 final val dev.axonpack.inlaid/dev_axonpack_inlaid_Args$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_Args$stableprop|#static{}dev_axonpack_inlaid_Args$stableprop[0]
 final val dev.axonpack.inlaid/dev_axonpack_inlaid_Bridge$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_Bridge$stableprop|#static{}dev_axonpack_inlaid_Bridge$stableprop[0]
 final val dev.axonpack.inlaid/dev_axonpack_inlaid_BridgeException$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_BridgeException$stableprop|#static{}dev_axonpack_inlaid_BridgeException$stableprop[0]
+final val dev.axonpack.inlaid/dev_axonpack_inlaid_InlaidState$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_InlaidState$stableprop|#static{}dev_axonpack_inlaid_InlaidState$stableprop[0]
 final val dev.axonpack.inlaid/dev_axonpack_inlaid_Resolution$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_Resolution$stableprop|#static{}dev_axonpack_inlaid_Resolution$stableprop[0]
 final val dev.axonpack.inlaid/dev_axonpack_inlaid_RouteResolver$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteResolver$stableprop|#static{}dev_axonpack_inlaid_RouteResolver$stableprop[0]
+final val dev.axonpack.inlaid/dev_axonpack_inlaid_RouteRule$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteRule$stableprop|#static{}dev_axonpack_inlaid_RouteRule$stableprop[0]
 final val dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable$stableprop|#static{}dev_axonpack_inlaid_RouteTable$stableprop[0]
 final val dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable_Route$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable_Route$stableprop|#static{}dev_axonpack_inlaid_RouteTable_Route$stableprop[0]
 
+final fun dev.axonpack.inlaid/InlaidView(dev.axonpack.inlaid/InlaidState, dev.axonpack.inlaid/Bridge, androidx.compose.ui/Modifier?, kotlin.collections/List<dev.axonpack.inlaid/RouteRule>?, kotlin/Function1<kotlin/String, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // dev.axonpack.inlaid/InlaidView|InlaidView(dev.axonpack.inlaid.InlaidState;dev.axonpack.inlaid.Bridge;androidx.compose.ui.Modifier?;kotlin.collections.List<dev.axonpack.inlaid.RouteRule>?;kotlin.Function1<kotlin.String,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun dev.axonpack.inlaid/dev_axonpack_inlaid_Args$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_Args$stableprop_getter|dev_axonpack_inlaid_Args$stableprop_getter(){}[0]
 final fun dev.axonpack.inlaid/dev_axonpack_inlaid_Bridge$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_Bridge$stableprop_getter|dev_axonpack_inlaid_Bridge$stableprop_getter(){}[0]
 final fun dev.axonpack.inlaid/dev_axonpack_inlaid_BridgeException$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_BridgeException$stableprop_getter|dev_axonpack_inlaid_BridgeException$stableprop_getter(){}[0]
+final fun dev.axonpack.inlaid/dev_axonpack_inlaid_InlaidState$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_InlaidState$stableprop_getter|dev_axonpack_inlaid_InlaidState$stableprop_getter(){}[0]
 final fun dev.axonpack.inlaid/dev_axonpack_inlaid_Resolution$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_Resolution$stableprop_getter|dev_axonpack_inlaid_Resolution$stableprop_getter(){}[0]
 final fun dev.axonpack.inlaid/dev_axonpack_inlaid_RouteResolver$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteResolver$stableprop_getter|dev_axonpack_inlaid_RouteResolver$stableprop_getter(){}[0]
+final fun dev.axonpack.inlaid/dev_axonpack_inlaid_RouteRule$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteRule$stableprop_getter|dev_axonpack_inlaid_RouteRule$stableprop_getter(){}[0]
 final fun dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable$stableprop_getter|dev_axonpack_inlaid_RouteTable$stableprop_getter(){}[0]
 final fun dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable_Route$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable_Route$stableprop_getter|dev_axonpack_inlaid_RouteTable_Route$stableprop_getter(){}[0]
+final fun dev.axonpack.inlaid/rememberInlaidState(kotlin/String?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): dev.axonpack.inlaid/InlaidState // dev.axonpack.inlaid/rememberInlaidState|rememberInlaidState(kotlin.String?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final inline fun <#A: reified kotlin/Any?> dev.axonpack.inlaid/decodeValue(kotlinx.serialization.json/JsonElement?): #A // dev.axonpack.inlaid/decodeValue|decodeValue(kotlinx.serialization.json.JsonElement?){0§<kotlin.Any?>}[0]
 final inline fun <#A: reified kotlin/Any?> dev.axonpack.inlaid/encode(#A): kotlinx.serialization.json/JsonElement? // dev.axonpack.inlaid/encode|encode(0:0){0§<kotlin.Any?>}[0]

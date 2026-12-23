@@ -122,6 +122,9 @@ public class Bridge(
         a: A,
     ): Unit = sendJson(method, listOf(Json.encodeToJsonElement(a)))
 
+    /** Reserved host-to-page signal: client-side navigation to [path]. */
+    internal fun navigate(path: String) = post(message(null, "\$inlaid:navigate", listOf(JsonPrimitive(path))))
+
     /** The main frame started loading a new document: hold messages until it's ready again. */
     internal fun pageStarted() {
         ready = false
