@@ -19,15 +19,23 @@ appId: dev.axonpack.inlayer.flutterexample
 - assertVisible: "Cart: 3"
 - tapOn: "Banner"
 - assertVisible: "Hello from Dart"
+- assertVisible: "Banner sent"
 
 # Client-side navigation into dynamic routes needs the _next chunks; Back walks the web history.
 - tapOn: "Item 123"
 - assertVisible: "/items/123"
 - tapOn: "Next item"
 - assertVisible: "/items/124"
+# Calls to the page get through after client-side navigation, and after a reload.
+- tapOn: "Cart"
+- assertVisible: "Cart: 3"
+- tapOn: "Banner"
+- assertVisible: "Banner sent"
 # A full reload on a dynamic sub-path resolves it again.
 - tapOn: "Reload page"
 - assertVisible: "/items/124"
+- tapOn: "Cart"
+- assertVisible: "Cart: 3"
 - tapOn: "Back"
 - assertVisible: "/items/123"
 - tapOn: "Back"
@@ -57,3 +65,10 @@ appId: dev.axonpack.inlayer.flutterexample
 - assertVisible: "Native screen for /native-only/scanner"
 - tapOn: "Close"
 - assertVisible: "Home"
+
+# A new path while the app runs (a warm deep link) moves the page, and calls still get through.
+- tapOn: "Banner"
+- tapOn: "Link"
+- assertVisible: '.*"slug":\["deep","link"\].*'
+- tapOn: "Cart"
+- assertVisible: "Cart: 3"

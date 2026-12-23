@@ -27,6 +27,7 @@ class _ExampleScreenState extends State<ExampleScreen> {
   String? _question;
   Completer<bool>? _answer;
   String? _nativeRoute;
+  var _path = '/';
 
   late final _handlers = <String, InlayerHandler>{
     'getPlatform': (_) => Platform.operatingSystem,
@@ -57,15 +58,21 @@ class _ExampleScreenState extends State<ExampleScreen> {
                     final count = await _controller.call('cartCount');
                     setState(() => _status = 'Cart: $count');
                   }),
+                  _Button('Banner', () {
+                    _controller.call(r'$showBanner', ['Hello from Dart']);
+                    setState(() => _status = 'Banner sent');
+                  }),
+                  // A new path moves the running page, as a deep link would.
                   _Button(
-                    'Banner',
-                    () => _controller.call(r'$showBanner', ['Hello from Dart']),
+                    'Link',
+                    () => setState(() => _path = '/docs/deep/link'),
                   ),
                   Expanded(child: Text(_status, style: _text)),
                 ],
               ),
               Expanded(
                 child: InlayerView(
+                  path: _path,
                   controller: _controller,
                   handlers: _handlers,
                   routes: [
