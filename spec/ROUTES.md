@@ -22,6 +22,22 @@ How a host serves the exported web app and maps each request path to a file. Eve
 Both are secure contexts, stay the same on every launch (so storage survives), and can't be reached
 from outside the app.
 
+### Android host requirements
+
+- The app declares `android.permission.INTERNET`. Without it the web view fails every load, even
+  the intercepted ones, with `ERR_CACHE_MISS`.
+- The app overrides the Android Gradle plugin's `ignoreAssetsPattern`. Its default skips asset
+  folders whose names start with `_`, so `inlayer-www/_inlayer/` and `_next/` never reach the APK.
+  Keep the default without its `<dir>_*` entry:
+
+  ```groovy
+  android {
+    androidResources {
+      ignoreAssetsPattern = "!.svn:!.cvs:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+  }
+  ```
+
 ## Secure context and device access
 
 What a page on the app origin gets, checked in Release builds of the example app (iOS 27.2 simulator,
