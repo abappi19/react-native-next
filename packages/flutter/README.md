@@ -124,9 +124,8 @@ Declare `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` in the
 whatever the page may use. A new `media` value applies to the next request. A dev server
 (`devServerUrl`) isn't the app's origin, so its requests are refused.
 
-On iOS, WebKit doesn't give pages on a custom scheme `navigator.mediaDevices`, so `media` does
-nothing there. For a photo, use `<input type="file" accept="image/*" capture>`, which opens the photo
-and file picker, or add a handler such as `takePhoto` that the page calls.
+On iOS, `media` does nothing: the plugin has no permission hook there yet. See `spec/ROUTES.md` in
+the repo for camera support on iOS.
 
 ### Back navigation
 

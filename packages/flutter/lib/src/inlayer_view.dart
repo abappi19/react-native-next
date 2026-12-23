@@ -89,8 +89,7 @@ class InlayerView extends StatefulWidget {
   /// bundle. Ignored in release builds.
   final String? devServerUrl;
 
-  /// What the page may do with the camera and microphone on Android. iOS has no `getUserMedia` on
-  /// the app origin, so it ignores this.
+  /// What the page may do with the camera and microphone on Android. iOS ignores it.
   final InlayerMediaPolicy media;
 
   @override
