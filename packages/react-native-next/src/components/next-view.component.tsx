@@ -1,15 +1,24 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import type { ComponentType, Ref } from "react";
 import { BackHandler, Linking } from "react-native";
-import { WebView } from "react-native-webview";
-import type { WebViewMessageEvent } from "react-native-webview";
 
-import { bundleOrigin } from "../services/native-module.service";
+import { bundleOrigin } from "../consts/route.const";
 import { NAVIGATE_EVENT, PROTOCOL } from "../types/bridge.type";
 import type { NextViewProps, NextViewRef } from "../types/next-view.type";
 import { handleBridgeMessage } from "../utils/handle-bridge-message.util";
 import { routeTarget } from "../utils/route-target.util";
+import VendoredWebView from "../webview/WebView";
+import type { WebViewMessageEvent } from "../webview/WebViewTypes";
 
 declare const __DEV__: boolean;
+
+/** The methods NextView uses on the web view's ref. */
+type WebViewHandle = { goBack(): void; reload(): void; postMessage(message: string): void };
+// The platform files (`WebView.ios.tsx`, `WebView.android.tsx`) forward a ref; the fallback the
+// type checker sees doesn't declare one.
+const WebView = VendoredWebView as unknown as ComponentType<
+  NextViewProps & Record<string, unknown> & { ref?: Ref<WebViewHandle> }
+>;
 
 /** Shows the bundled Next.js app (or a dev server) and connects it to native code. */
 export const NextView = forwardRef<NextViewRef, NextViewProps>(function NextView(
@@ -25,7 +34,7 @@ export const NextView = forwardRef<NextViewRef, NextViewProps>(function NextView
   },
   ref,
 ) {
-  const webView = useRef<WebView>(null);
+  const webView = useRef<WebViewHandle>(null);
   const origin = __DEV__ && devServerUrl ? devServerUrl.replace(/\/$/, "") : bundleOrigin();
   const [initialUri] = useState(() => origin + path);
   const [canGoBack, setCanGoBack] = useState(false);

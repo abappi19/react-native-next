@@ -1,9 +1,0 @@
-{
-  "platforms": ["apple", "android"],
-  "apple": {
-    "modules": ["ReactNativeNextModule"]
-  },
-  "android": {
-    "modules": ["dev.abappi19.reactnativenext.ReactNativeNextModule"]
-  }
-}

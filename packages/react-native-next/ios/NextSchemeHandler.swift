@@ -3,10 +3,10 @@ import UniformTypeIdentifiers
 import WebKit
 
 /// Serves the bundled web app on `rnn://localhost`, resolving every path with `RouteResolver`.
-final class NextSchemeHandler: NSObject, WKURLSchemeHandler {
-  static let scheme = "rnn"
-  static let origin = "rnn://localhost"
-  static let shared = NextSchemeHandler()
+@objc(RNNNextSchemeHandler)
+public final class NextSchemeHandler: NSObject, WKURLSchemeHandler {
+  @objc public static let scheme = "rnn"
+  @objc public static let shared = NextSchemeHandler()
 
   private lazy var root = Bundle.main.resourceURL?.appendingPathComponent("rnn-www")
   private lazy var table: RouteTable? = root.flatMap { root in
@@ -14,17 +14,7 @@ final class NextSchemeHandler: NSObject, WKURLSchemeHandler {
       .flatMap { try? JSONDecoder().decode(RouteTable.self, from: $0) }
   }
 
-  /// Registers with the web view's scheme registry (added by the react-native-webview fork).
-  static func install() throws {
-    guard let registry = NSClassFromString("RNCWebViewSchemeHandlers") as? NSObject.Type else {
-      throw NSError(domain: "ReactNativeNext", code: 1, userInfo: [
-        NSLocalizedDescriptionKey: "react-native-webview has no scheme handler registry. Install the fork react-native-next needs (see its README).",
-      ])
-    }
-    registry.perform(NSSelectorFromString("registerHandler:forScheme:"), with: shared, with: scheme)
-  }
-
-  func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+  public func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
     guard let url = task.request.url, let root, let table else {
       task.didFailWithError(URLError(.fileDoesNotExist))
       return
@@ -50,7 +40,7 @@ final class NextSchemeHandler: NSObject, WKURLSchemeHandler {
     task.didFinish()
   }
 
-  func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+  public func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
 
   private static func contentType(_ ext: String) -> String {
     // Next's router only accepts its payloads with this type.

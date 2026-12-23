@@ -1,6 +1,5 @@
 package dev.abappi19.reactnativenext
 
-import android.content.res.AssetManager
 import android.webkit.MimeTypeMap
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -12,8 +11,8 @@ import java.net.URLDecoder
 import java.util.function.BiFunction
 
 /** Serves the bundled web app on `https://rnn.localhost`, resolving every path with `RouteResolver`. */
-class NextRequestInterceptor(private val assets: AssetManager) :
-  BiFunction<WebView, WebResourceRequest, WebResourceResponse?> {
+class NextRequestInterceptor : BiFunction<WebView, WebResourceRequest, WebResourceResponse?> {
+  @Volatile private var assets: android.content.res.AssetManager? = null
 
   private val table: RouteTable? by lazy {
     runCatching { RouteTable.parse(JSONObject(read("_rnn/routes.json").decodeToString())) }.getOrNull()
@@ -22,6 +21,7 @@ class NextRequestInterceptor(private val assets: AssetManager) :
   override fun apply(view: WebView, request: WebResourceRequest): WebResourceResponse? {
     val url = request.url
     if (url.scheme != "https" || url.host != HOST) return null
+    assets = view.context.applicationContext.assets
     val table = table ?: return null
     val resolution = RouteResolver.resolve(url.encodedPath ?: "/", table) { isFile(it) }
 
@@ -38,7 +38,7 @@ class NextRequestInterceptor(private val assets: AssetManager) :
 
   private fun isFile(path: String): Boolean =
     try {
-      assets.open(WEB_DIR + decode(path)).close()
+      assets!!.open(WEB_DIR + decode(path)).close()
       true
     } catch (_: FileNotFoundException) {
       false
@@ -47,7 +47,7 @@ class NextRequestInterceptor(private val assets: AssetManager) :
     }
 
   private fun read(path: String): ByteArray =
-    assets.open(WEB_DIR + "/" + path.trimStart('/')).use { it.readBytes() }
+    assets!!.open(WEB_DIR + "/" + path.trimStart('/')).use { it.readBytes() }
 
   private fun decode(path: String) = URLDecoder.decode(path.replace("+", "%2B"), "UTF-8")
 
@@ -58,7 +58,6 @@ class NextRequestInterceptor(private val assets: AssetManager) :
 
   companion object {
     const val HOST = "rnn.localhost"
-    const val ORIGIN = "https://$HOST"
     const val WEB_DIR = "rnn-www"
   }
 }

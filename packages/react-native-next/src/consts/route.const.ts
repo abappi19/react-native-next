@@ -7,8 +7,10 @@ export const WEB_DIR = "rnn-www";
 /** Route table the build step writes next to the exported files. */
 export const ROUTE_TABLE_FILE = "_rnn/routes.json";
 
-export const IOS_ORIGIN = "rnn://localhost";
-export const ANDROID_ORIGIN = "https://rnn.localhost";
+/** Origin the bundled web app is served from: `rnn://localhost` on iOS, `https://rnn.localhost` on Android. */
+export const bundleOrigin = (): string =>
+  // Required lazily so the build CLI and config plugin, which also read this file, don't load React Native.
+  require("react-native").Platform.OS === "ios" ? "rnn://localhost" : "https://rnn.localhost";
 
 export const DEFAULT_CSP = [
   "default-src 'self'",

@@ -1,4 +1,4 @@
-import type { WebViewProps } from "react-native-webview";
+import type { WebViewProps } from "../webview/WebView";
 
 import type { BridgeCall, ErrorReport, Handlers } from "./bridge.type";
 

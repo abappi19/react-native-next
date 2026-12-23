@@ -24,21 +24,25 @@
     "react-native-next": "build/cli.js"
   },
   "files": [
+    "README.md",
+    "ReactNativeNext.podspec",
+    "THIRD_PARTY_NOTICES.md",
     "android/build.gradle",
     "android/src/main",
-    "build",
-    "ios/*.swift",
-    "ios/*.podspec",
     "app.plugin.js",
-    "expo-module.config.json",
+    "build",
+    "ios",
     "notes",
-    "README.md"
+    "react-native.config.js",
+    "src"
   ],
   "main": "build/index.js",
   "types": "build/index.d.ts",
+  "react-native": "src/index.ts",
   "exports": {
     ".": {
       "types": "./build/index.d.ts",
+      "react-native": "./src/index.ts",
       "default": "./build/index.js"
     },
     "./next": {
@@ -60,20 +64,44 @@
     "check-types": "tsc --noEmit",
     "test:ios": "mkdir -p build/native-tests && xcrun swiftc -o build/native-tests/resolve-route ios/RouteResolver.swift native-tests/ios/main.swift && build/native-tests/resolve-route fixtures/resolve-route.json"
   },
+  "dependencies": {
+    "escape-string-regexp": "^4.0.0",
+    "invariant": "2.2.4"
+  },
   "devDependencies": {
+    "@types/invariant": "^2.2.37",
     "@types/node": "^24.0.0",
     "@types/react": "~19.3.0",
     "expo": "~58.0.19",
     "react": "19.3.0",
     "react-native": "0.88.2",
-    "react-native-webview": "17.2.0",
     "typescript": "5.9.2",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "expo": ">=55",
     "react": ">=19",
-    "react-native": ">=0.80",
-    "react-native-webview": "*"
+    "react-native": ">=0.80"
+  },
+  "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    }
+  },
+  "codegenConfig": {
+    "name": "RNNWebViewSpec",
+    "type": "all",
+    "jsSrcsDir": "./src/webview",
+    "android": {
+      "javaPackageName": "dev.abappi19.reactnativenext.webview"
+    },
+    "ios": {
+      "componentProvider": {
+        "RNNWebView": "RNNWebView"
+      },
+      "modulesProvider": {
+        "RNNWebViewModule": "RNNWebViewModule"
+      }
+    }
   }
 }

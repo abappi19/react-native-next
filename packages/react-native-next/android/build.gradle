@@ -1,23 +1,36 @@
-plugins {
-  id 'com.android.library'
-  id 'expo-module-gradle-plugin'
+// A React Native library build: the vendored web view (codegen spec RNNWebViewSpec) plus the
+// request interceptor that serves the bundled web app.
+buildscript {
+  ext.safeExtGet = { prop, fallback -> rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback }
 }
 
-group = 'dev.abappi19.reactnativenext'
-version = '0.0.0'
+apply plugin: 'com.android.library'
+apply plugin: 'com.facebook.react'
+apply plugin: 'org.jetbrains.kotlin.android'
 
 android {
   namespace "dev.abappi19.reactnativenext"
+  compileSdkVersion safeExtGet('compileSdkVersion', 35)
+
   defaultConfig {
-    versionCode 1
-    versionName '0.0.0'
+    minSdkVersion Math.max(safeExtGet('minSdkVersion', 24), 24)
+    targetSdkVersion safeExtGet('targetSdkVersion', 35)
   }
+
   sourceSets {
     test.resources.srcDirs += '../fixtures'
   }
 }
 
+repositories {
+  mavenCentral()
+  google()
+}
+
 dependencies {
+  implementation 'com.facebook.react:react-native:+'
+  implementation 'androidx.webkit:webkit:1.14.0'
+
   testImplementation 'junit:junit:4.13.2'
   testImplementation 'org.json:json:20240303'
 }

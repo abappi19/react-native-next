@@ -3,6 +3,8 @@
   "ignorePatterns": [
     "**/build",
     "bun.lock",
+    "packages/react-native-next/src/webview",
+    "packages/react-native-next/ios/webview",
     "example/*/ios",
     "example/*/android",
     "example/*/out",
