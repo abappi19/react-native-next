@@ -2,11 +2,18 @@ import Flutter
 import UIKit
 import WebKit
 
+/// The characters Flutter leaves as they are in asset file names (Dart's `Uri.encodeFull`).
+private let assetNameCharacters = CharacterSet(
+  charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$&'()*+,-./:;=?@_~")
+
 /// Registers the `inlayer/view` platform view, which serves the app's `inlayer-www` Flutter assets.
 public final class InlayerPlugin: NSObject, FlutterPlugin {
   public static func register(with registrar: FlutterPluginRegistrar) {
     let root = Bundle.main.bundleURL.appendingPathComponent(registrar.lookupKey(forAsset: InlayerFiles.webDir))
-    registrar.register(ViewFactory(messenger: registrar.messenger(), files: .directory(root)), withId: "inlayer/view")
+    let disk = InlayerFiles.directory(root)
+    // Flutter stores each asset under its percent-encoded name (`[id].html` as `%5Bid%5D.html`).
+    let files = InlayerFiles { disk.url($0.addingPercentEncoding(withAllowedCharacters: assetNameCharacters) ?? $0) }
+    registrar.register(ViewFactory(messenger: registrar.messenger(), files: files), withId: "inlayer/view")
   }
 
   private final class ViewFactory: NSObject, FlutterPlatformViewFactory {

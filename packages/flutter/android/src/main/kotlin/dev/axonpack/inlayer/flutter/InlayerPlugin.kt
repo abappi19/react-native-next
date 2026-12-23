@@ -20,10 +20,13 @@ import io.flutter.plugin.platform.PlatformViewFactory
 /** Registers the `inlayer/view` platform view, which serves the app's `inlayer-www` Flutter assets. */
 class InlayerPlugin : FlutterPlugin {
   override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-    val files = InlayerFiles.assets(
+    val assets = InlayerFiles.assets(
       binding.applicationContext.assets,
       binding.flutterAssets.getAssetFilePathByName(InlayerFiles.WEB_DIR),
     )
+    // Flutter stores each asset under its percent-encoded name (`[id].html` as `%5Bid%5D.html`),
+    // like Dart's `Uri.encodeFull`.
+    val files = InlayerFiles { path -> assets.open(Uri.encode(path, "!#$&'()*+,-./:;=?@_~")) }
     val messenger = binding.binaryMessenger
     binding.platformViewRegistry.registerViewFactory(
       "inlayer/view",
