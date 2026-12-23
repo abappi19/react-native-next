@@ -6,7 +6,10 @@ appId: dev.axonpack.inlayer.example
     clearState: true
 
 # The page asks the app where it runs (platform.inlayer.ts), then asks a question the app answers natively.
-- assertVisible: "Running on: (android|ios)"
+# A fresh debug install takes a few seconds to start WebKit or the WebView.
+- extendedWaitUntil:
+    visible: "Running on: (android|ios)"
+    timeout: 30000
 - tapOn: "Ask native"
 - assertVisible: "Do you like it?"
 - tapOn: "Yes"
@@ -22,11 +25,12 @@ appId: dev.axonpack.inlayer.example
 
 # Client-side navigation into dynamic routes needs the _next chunks; the app's Back walks the web history.
 - tapOn: "Item 123"
-- assertVisible: '.*"id":"123".*'
+- assertVisible: "/items/123"
+- assertVisible: "Next item"
 - tapOn: "Back"
 - assertVisible: "Home"
 - tapOn: "Docs: getting/started"
-- assertVisible: '.*"slug":\["getting","started"\].*'
+- assertVisible: "/docs/getting/started"
 - tapOn: "Back"
 - tapOn: "Shop"
 - assertVisible: "/shop"
