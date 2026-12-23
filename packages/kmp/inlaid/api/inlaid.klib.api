@@ -1,0 +1,84 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <inlaid-kmp:inlaid>
+final class dev.axonpack.inlaid/Resolution { // dev.axonpack.inlaid/Resolution|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, kotlin/String? = ...) // dev.axonpack.inlaid/Resolution.<init>|<init>(kotlin.String;kotlin.Int;kotlin.String?){}[0]
+
+    final val file // dev.axonpack.inlaid/Resolution.file|{}file[0]
+        final fun <get-file>(): kotlin/String // dev.axonpack.inlaid/Resolution.file.<get-file>|<get-file>(){}[0]
+    final val status // dev.axonpack.inlaid/Resolution.status|{}status[0]
+        final fun <get-status>(): kotlin/Int // dev.axonpack.inlaid/Resolution.status.<get-status>|<get-status>(){}[0]
+    final val value // dev.axonpack.inlaid/Resolution.value|{}value[0]
+        final fun <get-value>(): kotlin/String? // dev.axonpack.inlaid/Resolution.value.<get-value>|<get-value>(){}[0]
+
+    final fun component1(): kotlin/String // dev.axonpack.inlaid/Resolution.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // dev.axonpack.inlaid/Resolution.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // dev.axonpack.inlaid/Resolution.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/String? = ...): dev.axonpack.inlaid/Resolution // dev.axonpack.inlaid/Resolution.copy|copy(kotlin.String;kotlin.Int;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.axonpack.inlaid/Resolution.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.axonpack.inlaid/Resolution.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.axonpack.inlaid/Resolution.toString|toString(){}[0]
+}
+
+final class dev.axonpack.inlaid/RouteTable { // dev.axonpack.inlaid/RouteTable|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin.collections/List<dev.axonpack.inlaid/RouteTable.Route>, kotlin/String? = ...) // dev.axonpack.inlaid/RouteTable.<init>|<init>(kotlin.String;kotlin.String;kotlin.collections.List<dev.axonpack.inlaid.RouteTable.Route>;kotlin.String?){}[0]
+
+    final val csp // dev.axonpack.inlaid/RouteTable.csp|{}csp[0]
+        final fun <get-csp>(): kotlin/String // dev.axonpack.inlaid/RouteTable.csp.<get-csp>|<get-csp>(){}[0]
+    final val fallback // dev.axonpack.inlaid/RouteTable.fallback|{}fallback[0]
+        final fun <get-fallback>(): kotlin/String? // dev.axonpack.inlaid/RouteTable.fallback.<get-fallback>|<get-fallback>(){}[0]
+    final val placeholder // dev.axonpack.inlaid/RouteTable.placeholder|{}placeholder[0]
+        final fun <get-placeholder>(): kotlin/String // dev.axonpack.inlaid/RouteTable.placeholder.<get-placeholder>|<get-placeholder>(){}[0]
+    final val routes // dev.axonpack.inlaid/RouteTable.routes|{}routes[0]
+        final fun <get-routes>(): kotlin.collections/List<dev.axonpack.inlaid/RouteTable.Route> // dev.axonpack.inlaid/RouteTable.routes.<get-routes>|<get-routes>(){}[0]
+
+    final fun component1(): kotlin/String // dev.axonpack.inlaid/RouteTable.component1|component1(){}[0]
+    final fun component2(): kotlin/String // dev.axonpack.inlaid/RouteTable.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<dev.axonpack.inlaid/RouteTable.Route> // dev.axonpack.inlaid/RouteTable.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // dev.axonpack.inlaid/RouteTable.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<dev.axonpack.inlaid/RouteTable.Route> = ..., kotlin/String? = ...): dev.axonpack.inlaid/RouteTable // dev.axonpack.inlaid/RouteTable.copy|copy(kotlin.String;kotlin.String;kotlin.collections.List<dev.axonpack.inlaid.RouteTable.Route>;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.axonpack.inlaid/RouteTable.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.axonpack.inlaid/RouteTable.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.axonpack.inlaid/RouteTable.toString|toString(){}[0]
+
+    final class Route { // dev.axonpack.inlaid/RouteTable.Route|null[0]
+        constructor <init>(kotlin.text/Regex, kotlin/String, kotlin/String?, kotlin/Boolean) // dev.axonpack.inlaid/RouteTable.Route.<init>|<init>(kotlin.text.Regex;kotlin.String;kotlin.String?;kotlin.Boolean){}[0]
+
+        final val emptyFile // dev.axonpack.inlaid/RouteTable.Route.emptyFile|{}emptyFile[0]
+            final fun <get-emptyFile>(): kotlin/String? // dev.axonpack.inlaid/RouteTable.Route.emptyFile.<get-emptyFile>|<get-emptyFile>(){}[0]
+        final val file // dev.axonpack.inlaid/RouteTable.Route.file|{}file[0]
+            final fun <get-file>(): kotlin/String // dev.axonpack.inlaid/RouteTable.Route.file.<get-file>|<get-file>(){}[0]
+        final val regex // dev.axonpack.inlaid/RouteTable.Route.regex|{}regex[0]
+            final fun <get-regex>(): kotlin.text/Regex // dev.axonpack.inlaid/RouteTable.Route.regex.<get-regex>|<get-regex>(){}[0]
+        final val substitute // dev.axonpack.inlaid/RouteTable.Route.substitute|{}substitute[0]
+            final fun <get-substitute>(): kotlin/Boolean // dev.axonpack.inlaid/RouteTable.Route.substitute.<get-substitute>|<get-substitute>(){}[0]
+
+        final fun component1(): kotlin.text/Regex // dev.axonpack.inlaid/RouteTable.Route.component1|component1(){}[0]
+        final fun component2(): kotlin/String // dev.axonpack.inlaid/RouteTable.Route.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // dev.axonpack.inlaid/RouteTable.Route.component3|component3(){}[0]
+        final fun component4(): kotlin/Boolean // dev.axonpack.inlaid/RouteTable.Route.component4|component4(){}[0]
+        final fun copy(kotlin.text/Regex = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/Boolean = ...): dev.axonpack.inlaid/RouteTable.Route // dev.axonpack.inlaid/RouteTable.Route.copy|copy(kotlin.text.Regex;kotlin.String;kotlin.String?;kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.axonpack.inlaid/RouteTable.Route.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.axonpack.inlaid/RouteTable.Route.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.axonpack.inlaid/RouteTable.Route.toString|toString(){}[0]
+    }
+}
+
+final object dev.axonpack.inlaid/RouteResolver { // dev.axonpack.inlaid/RouteResolver|null[0]
+    final fun resolve(kotlin/String, dev.axonpack.inlaid/RouteTable, kotlin/Function1<kotlin/String, kotlin/Boolean>): dev.axonpack.inlaid/Resolution // dev.axonpack.inlaid/RouteResolver.resolve|resolve(kotlin.String;dev.axonpack.inlaid.RouteTable;kotlin.Function1<kotlin.String,kotlin.Boolean>){}[0]
+}
+
+final val dev.axonpack.inlaid/dev_axonpack_inlaid_Resolution$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_Resolution$stableprop|#static{}dev_axonpack_inlaid_Resolution$stableprop[0]
+final val dev.axonpack.inlaid/dev_axonpack_inlaid_RouteResolver$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteResolver$stableprop|#static{}dev_axonpack_inlaid_RouteResolver$stableprop[0]
+final val dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable$stableprop|#static{}dev_axonpack_inlaid_RouteTable$stableprop[0]
+final val dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable_Route$stableprop // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable_Route$stableprop|#static{}dev_axonpack_inlaid_RouteTable_Route$stableprop[0]
+
+final fun dev.axonpack.inlaid/dev_axonpack_inlaid_Resolution$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_Resolution$stableprop_getter|dev_axonpack_inlaid_Resolution$stableprop_getter(){}[0]
+final fun dev.axonpack.inlaid/dev_axonpack_inlaid_RouteResolver$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteResolver$stableprop_getter|dev_axonpack_inlaid_RouteResolver$stableprop_getter(){}[0]
+final fun dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable$stableprop_getter|dev_axonpack_inlaid_RouteTable$stableprop_getter(){}[0]
+final fun dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable_Route$stableprop_getter(): kotlin/Int // dev.axonpack.inlaid/dev_axonpack_inlaid_RouteTable_Route$stableprop_getter|dev_axonpack_inlaid_RouteTable_Route$stableprop_getter(){}[0]

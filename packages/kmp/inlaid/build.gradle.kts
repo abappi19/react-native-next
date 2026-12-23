@@ -7,8 +7,38 @@ plugins {
     alias(libs.plugins.mavenPublish)
 }
 
+// The shared core in native/android: the resolver is plain Kotlin, so every target compiles it; the
+// interceptor, the files source and the transport compile into the Android target only.
+val nativeAndroid = rootDir.resolve("../../native/android/src/main/java/dev/axonpack/inlaid")
+val nativeCommonSources by tasks.registering(Sync::class) {
+    from(nativeAndroid) { include("RouteResolver.kt") }
+    into(layout.buildDirectory.dir("native/common"))
+}
+val nativeAndroidSources by tasks.registering(Sync::class) {
+    from(nativeAndroid) { exclude("RouteResolver.kt") }
+    into(layout.buildDirectory.dir("native/android"))
+}
+
+// spec/fixtures as Kotlin string constants, so commonTest reads them the same way on every target.
+val specFixtures by tasks.registering {
+    val fixtures = rootDir.resolve("../../spec/fixtures")
+    val out = layout.buildDirectory.dir("generated/spec")
+    inputs.dir(fixtures)
+    outputs.dir(out)
+    doLast {
+        val entries = fixtures.walk().filter { it.extension == "json" }.sorted().joinToString("\n") { file ->
+            val text = file.readText().replace("$", "\${'$'}")
+            "        \"${file.relativeTo(fixtures).invariantSeparatorsPath}\" to \"\"\"$text\"\"\","
+        }
+        val dir = out.get().asFile.resolve("dev/axonpack/inlaid").apply { mkdirs() }
+        dir.resolve("SpecFixtures.kt").writeText(
+            "package dev.axonpack.inlaid\n\ninternal val specFixtures = mapOf(\n$entries\n)\n",
+        )
+    }
+}
+
 kotlin {
-    explicitApi()
+    // No explicitApi(): the native/android sources compiled in here don't mark their visibility.
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
     abiValidation {}
 
@@ -23,6 +53,9 @@ kotlin {
     iosSimulatorArm64()
 
     sourceSets {
+        commonMain { kotlin.srcDir(nativeCommonSources) }
+        androidMain { kotlin.srcDir(nativeAndroidSources) }
+        commonTest { kotlin.srcDir(specFixtures) }
         commonMain.dependencies {
             api(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.serialization.json) // KSerializer is in the bridge's public API
@@ -35,6 +68,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose) // BackHandler
+            implementation(libs.androidx.webkit) // the transport's web message listener
         }
     }
 }
