@@ -1,0 +1,34 @@
+name: inlayer_example
+description: Shows a bundled web app with inlayer and runs the integration test.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  inlayer:
+    path: ../
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    # inlayer-www: written by `dart run inlayer:bundle`, do not edit
+    - inlayer-www/
+    - inlayer-www/_inlayer/
+    - inlayer-www/_next/static/IOl0IOaMlU9TgZ3hE6JZo/
+    - inlayer-www/_next/static/chunks/
+    - inlayer-www/_not-found/
+    - inlayer-www/docs/
+    - inlayer-www/docs/__inlayer__/
+    - inlayer-www/items/
+    - inlayer-www/items/__inlayer__/
+    - inlayer-www/legacy/
+    - inlayer-www/shop/
+    - inlayer-www/shop/__inlayer__/
+    # inlayer-www end

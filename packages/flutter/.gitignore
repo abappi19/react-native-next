@@ -1,0 +1,10 @@
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+pubspec.lock
+.gradle/
+local.properties
+.build/
+.swiftpm/
+*.iml
+.idea/

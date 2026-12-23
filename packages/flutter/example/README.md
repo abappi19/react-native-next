@@ -1,0 +1,13 @@
+# inlayer example
+
+Shows the shared site in `example/web` and implements the app side of its bridge (`example/web/bridge.ts`).
+
+```sh
+# from the repo root
+bun install
+(cd example/web && bun run build)
+# from packages/flutter/example
+dart run inlayer:bundle ../../../example/web/out
+flutter run
+maestro test e2e/bridge-and-routing.yaml
+```

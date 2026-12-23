@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The web view refuses every load without it, even though each request is served in-app. -->
+  <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
