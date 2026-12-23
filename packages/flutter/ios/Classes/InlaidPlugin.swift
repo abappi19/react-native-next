@@ -1,0 +1,97 @@
+import Flutter
+import UIKit
+import WebKit
+
+/// Registers the `inlaid/view` platform view, which serves the app's `inlaid-www` Flutter assets.
+public final class InlaidPlugin: NSObject, FlutterPlugin {
+  public static func register(with registrar: FlutterPluginRegistrar) {
+    let root = Bundle.main.bundleURL.appendingPathComponent(registrar.lookupKey(forAsset: InlaidFiles.webDir))
+    registrar.register(ViewFactory(messenger: registrar.messenger(), files: .directory(root)), withId: "inlaid/view")
+  }
+
+  private final class ViewFactory: NSObject, FlutterPlatformViewFactory {
+    let messenger: FlutterBinaryMessenger
+    let files: InlaidFiles
+
+    init(messenger: FlutterBinaryMessenger, files: InlaidFiles) {
+      self.messenger = messenger
+      self.files = files
+    }
+
+    func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol { FlutterStandardMessageCodec.sharedInstance() }
+
+    func create(withFrame frame: CGRect, viewIdentifier id: Int64, arguments args: Any?) -> FlutterPlatformView {
+      InlaidPlatformView(frame: frame, id: id, args: args as? [String: Any] ?? [:], messenger: messenger, files: files)
+    }
+  }
+}
+
+/// A `WKWebView` that serves the export through the core's scheme handler and carries the bridge
+/// transport. The protocol itself runs in Dart.
+final class InlaidPlatformView: NSObject, FlutterPlatformView, WKNavigationDelegate {
+  private let webView: WKWebView
+  private let channel: FlutterMethodChannel
+  private var bridge: InlaidBridge?
+  private var canGoBack: NSKeyValueObservation?
+
+  init(frame: CGRect, id: Int64, args: [String: Any], messenger: FlutterBinaryMessenger, files: InlaidFiles) {
+    // WebKit takes scheme handlers only on the configuration the web view is created with.
+    let configuration = WKWebViewConfiguration()
+    InlaidSchemeHandler(files: files).install(on: configuration)
+    webView = WKWebView(frame: frame, configuration: configuration)
+    webView.allowsBackForwardNavigationGestures = true
+    channel = FlutterMethodChannel(name: "inlaid/view_\(id)", binaryMessenger: messenger)
+    super.init()
+
+    let origin = args["origin"] as? String ?? InlaidSchemeHandler.origin
+    bridge = InlaidBridge(webView: webView, origin: origin) { [weak self] text in
+      self?.channel.invokeMethod("message", arguments: text)
+    }
+    webView.navigationDelegate = self
+    canGoBack = webView.observe(\.canGoBack) { [weak self] webView, _ in
+      self?.channel.invokeMethod("canGoBack", arguments: webView.canGoBack)
+    }
+    channel.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "send": self?.bridge?.send(call.arguments as? String ?? "")
+      case "goBack": self?.webView.goBack()
+      case "reload": self?.webView.reload()
+      default: return result(FlutterMethodNotImplemented)
+      }
+      result(nil)
+    }
+    if let url = (args["url"] as? String).flatMap(URL.init(string:)) { webView.load(URLRequest(url: url)) }
+  }
+
+  deinit {
+    bridge?.detach()
+    channel.setMethodCallHandler(nil)
+  }
+
+  func view() -> UIView { webView }
+
+  func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+    channel.invokeMethod("pageStarted", arguments: nil)
+  }
+
+  func webView(
+    _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+    decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+  ) {
+    // Frames inside the page load on their own terms; the route rules see top-level loads only.
+    guard action.targetFrame?.isMainFrame != false, let url = action.request.url else { return decisionHandler(.allow) }
+    channel.invokeMethod("decide", arguments: url.absoluteString) { [weak webView] target in
+      switch target as? String {
+      case "web" where action.targetFrame == nil:
+        // A link that asked for a new window opens in place.
+        webView?.load(action.request)
+        decisionHandler(.cancel)
+      case "web": decisionHandler(.allow)
+      case "external":
+        UIApplication.shared.open(url)
+        decisionHandler(.cancel)
+      default: decisionHandler(.cancel)
+      }
+    }
+  }
+}
