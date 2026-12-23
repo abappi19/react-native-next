@@ -1,0 +1,19 @@
+{
+  "name": "react-native-next-example-next",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "react-native-next build"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native-next": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.3.0",
+    "typescript": "5.9.2"
+  }
+}

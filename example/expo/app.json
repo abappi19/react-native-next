@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "react-native-next-example",
+    "slug": "react-native-next-example",
+    "version": "1.0.0",
+    "scheme": "rnnexample",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "dev.abappi19.reactnativenext.example"
+    },
+    "android": {
+      "package": "dev.abappi19.reactnativenext.example"
+    },
+    "plugins": [["react-native-next", { "webDir": "../next/out" }]]
+  }
+}
