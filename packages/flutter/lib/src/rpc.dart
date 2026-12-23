@@ -67,8 +67,10 @@ class InlayerRpc {
   final _pending = <String, Completer<Object?>>{};
   var _nextId = 0;
 
-  /// The main frame started a new document: hold messages until it says it's ready again. Calls
-  /// sent to the old document run into their timeout.
+  /// A new document started in the main frame (the native core's `onLoad`, which always comes
+  /// before that document's messages): hold messages until it's ready. Calls sent to the old
+  /// document run into their timeout. Never call it from a page-started callback, which Android
+  /// also fires for history changes, after the page is ready.
   void pageStarted() => _ready = false;
 
   /// Calls [method] on the page. A `$` method is a signal: it's sent without waiting, and the

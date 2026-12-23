@@ -60,7 +60,7 @@ private class InlayerPlatformView(
     webView.settings.javaScriptEnabled = true
     webView.settings.domStorageEnabled = true
     val origin = args["origin"] as? String ?: InlayerRequestInterceptor.ORIGIN
-    bridge = InlayerBridge(webView, origin) { text, sender ->
+    bridge = InlayerBridge(webView, origin, onLoad = { channel.invokeMethod("pageStarted", null) }) { text, sender ->
       channel.invokeMethod("message", mapOf("text" to text, "origin" to sender.origin, "mainFrame" to sender.isMainFrame))
     }
     webView.webViewClient = object : WebViewClient() {
@@ -87,10 +87,6 @@ private class InlayerPlatformView(
           override fun notImplemented() {}
         })
         return true
-      }
-
-      override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
-        channel.invokeMethod("pageStarted", null)
       }
 
       override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {

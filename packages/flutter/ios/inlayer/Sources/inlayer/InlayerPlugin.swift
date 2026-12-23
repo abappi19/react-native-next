@@ -53,6 +53,8 @@ final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDele
     let origin = args["origin"] as? String ?? InlayerSchemeHandler.origin
     bridge = InlayerBridge(webView: webView, origin: origin) { [weak self] text, sender in
       self?.channel.invokeMethod("message", arguments: ["text": text, "origin": sender.origin, "mainFrame": sender.isMainFrame])
+    } onLoad: { [weak self] in
+      self?.channel.invokeMethod("pageStarted", arguments: nil)
     }
     webView.navigationDelegate = self
     canGoBack = webView.observe(\.canGoBack) { [weak self] webView, _ in
@@ -77,10 +79,6 @@ final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDele
   }
 
   func view() -> UIView { webView }
-
-  func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-    channel.invokeMethod("pageStarted", arguments: nil)
-  }
 
   func webView(
     _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
