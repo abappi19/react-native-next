@@ -22,6 +22,39 @@ How a host serves the exported web app and maps each request path to a file. Eve
 Both are secure contexts, stay the same on every launch (so storage survives), and can't be reached
 from outside the app.
 
+## Secure context and device access
+
+What a page on the app origin gets, checked in Release builds of the example app (iOS 27.2 simulator,
+Android API 37 emulator):
+
+| Check                                          | iOS, `inlayer://localhost`              | Android, `https://inlayer.localhost`        |
+| ---------------------------------------------- | --------------------------------------- | ------------------------------------------- |
+| `window.isSecureContext`                       | `true`                                  | `true`                                      |
+| `crypto.subtle`                                | works                                   | works                                       |
+| `document.cookie`, plain and `Secure`          | dropped: writes are ignored, reads `""` | both work                                   |
+| `navigator.mediaDevices` (`getUserMedia`)      | `undefined`                             | present; the host's media policy answers it |
+| `<input type="file" accept="image/*" capture>` | opens the photo and file picker         | opens the camera app                        |
+
+- Cookies on iOS: WebKit keeps no cookies for a custom scheme. Keep state in `localStorage` or
+  `IndexedDB`, or ask the app over RPC.
+- Camera and microphone on iOS: WebKit doesn't expose `navigator.mediaDevices` on a custom scheme,
+  so the page can't call `getUserMedia`. Use the file input for a photo, or an RPC method such as
+  `native.takePhoto()` that the app implements. The core has no `requestMediaCapturePermissionFor`
+  hook, since WebKit never asks it for this origin.
+- Camera and microphone on Android: the host answers `WebChromeClient.onPermissionRequest` with
+  `InlayerMedia.onPermissionRequest` from the core. It grants only to the app origin (Android doesn't
+  say which frame asked, so a same-origin frame counts as the page), only camera and microphone, and
+  only what the media policy allows:
+
+  | Policy             | What happens                                                                                       |
+  | ------------------ | -------------------------------------------------------------------------------------------------- |
+  | `deny`             | Every request is refused                                                                           |
+  | `prompt` (default) | Missing `CAMERA` or `RECORD_AUDIO` permissions are requested, then granted if the user allows them |
+  | `grant`            | Granted when the app already holds the permission, with no prompt                                  |
+
+  The app declares `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` in its manifest
+  for whatever it grants.
+
 ## Route table
 
 ```json

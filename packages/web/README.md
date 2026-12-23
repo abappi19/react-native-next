@@ -194,6 +194,23 @@ export const $event = (name: string, data: unknown) =>
 
 Pass `$event` in `web` when you call `inlayer`, and the app sends with `bridge.web.$event("battery", 80)`.
 
+## Camera, microphone and cookies
+
+The page runs in a secure context on both platforms, so `crypto.subtle` works. Two things differ from
+a browser on iOS, where the page is served on a custom scheme:
+
+- There are no cookies. Keep state in `localStorage` or `IndexedDB`, or ask the app.
+- There is no `navigator.mediaDevices`, so `getUserMedia` isn't available. Take photos with
+  `<input type="file" accept="image/*" capture>`, or add a method to the contract that the app
+  implements with its own camera code:
+
+  ```ts
+  native: { takePhoto(): Promise<string> } // the app returns a data URL or a file path
+  ```
+
+On Android, `getUserMedia` works when the host's media policy allows it. See "Secure context and
+device access" in `spec/ROUTES.md`.
+
 ## CLI
 
 ```
