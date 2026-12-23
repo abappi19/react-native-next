@@ -15,4 +15,6 @@ The tests are in `inlayer/src/commonTest` and run on the Android host and the iO
 
 `example/e2e/bridge-and-routing.yaml` (Maestro) runs the example against the shared `example/web` export on an iOS simulator or an Android emulator. It checks every method in the example's contract in both directions (`getPlatform`, `confirm`, `$track`, `cartCount`, `$showBanner`), client-side navigation into dynamic App Router routes and the Pages Router (which loads the `_next/static` chunks), going back with the app's Back button and Android's back button, and a native route rule.
 
+`example/e2e/media-android.yaml` (Android only) opens the example's Camera page and checks each media policy with the example's "Media" toggle: `prompt` asks for `CAMERA` and the page gets the camera once the user allows it, `deny` refuses even when the app holds `CAMERA`, `grant` gets it with no prompt, and `grant` without `CAMERA` refuses without asking.
+
 Checked by hand on the emulator with a test page: a frame inside the page gets `FORBIDDEN`. Simulated edge swipes don't start WebKit's swipe-back gesture, so the iOS swipe-back needs a check by hand.
