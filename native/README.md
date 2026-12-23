@@ -10,6 +10,7 @@ their web view.
 | Serving the export               | `InlayerSchemeHandler`: `install(on:)` a `WKWebViewConfiguration` before the web view exists | `InlayerRequestInterceptor`: call `intercept(request)` from `shouldInterceptRequest` |
 | Reading files                    | `InlayerFiles`: `.bundle`, `.directory(url)` or your own                                     | `InlayerFiles`: `assets(assetManager)` or your own                                   |
 | Bridge transport (`spec/RPC.md`) | `InlayerBridge(webView:onMessage:onLoad:)`, `send(_:)`, `InlayerSender`                            | `InlayerBridge(webView, onLoad = …, onMessage = …)`, `send(text)`, `InlayerSender`               |
+| Camera and microphone (`spec/ROUTES.md`) | none: WebKit has no `getUserMedia` on a custom scheme | `InlayerMedia.onPermissionRequest(request, policy, context, ask)` from `onPermissionRequest` |
 
 The transport moves message text and tells the host who sent it. The host runs the checks in
 `spec/RPC.md` (version, then origin and frame, so it can answer `FORBIDDEN`), and owns ids, `$`
