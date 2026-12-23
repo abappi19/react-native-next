@@ -1,0 +1,79 @@
+{
+  "name": "react-native-next",
+  "version": "0.0.0",
+  "description": "Run a statically exported Next.js app inside a React Native app, with route resolution and a typed native bridge",
+  "keywords": [
+    "expo",
+    "nextjs",
+    "react-native",
+    "static-export",
+    "webview"
+  ],
+  "homepage": "https://github.com/abappi19/react-native-next#readme",
+  "bugs": {
+    "url": "https://github.com/abappi19/react-native-next/issues"
+  },
+  "license": "MIT",
+  "author": "Md Asadujjaman <abappi2019@gmail.com> (https://github.com/abappi19)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abappi19/react-native-next.git",
+    "directory": "packages/react-native-next"
+  },
+  "bin": {
+    "react-native-next": "build/cli.js"
+  },
+  "files": [
+    "android/build.gradle",
+    "android/src/main",
+    "build",
+    "ios/*.swift",
+    "ios/*.podspec",
+    "app.plugin.js",
+    "expo-module.config.json",
+    "notes",
+    "README.md"
+  ],
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "default": "./build/index.js"
+    },
+    "./next": {
+      "types": "./build/next.d.ts",
+      "default": "./build/next.js"
+    },
+    "./web": {
+      "types": "./build/web.d.ts",
+      "default": "./build/web.js"
+    },
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "rm -rf build && tsc -p tsconfig.build.json --noEmit false --outDir build && chmod +x build/cli.js",
+    "prepare": "bun run build",
+    "test": "vitest run",
+    "lint": "oxlint src",
+    "check-types": "tsc --noEmit",
+    "test:ios": "mkdir -p build/native-tests && xcrun swiftc -o build/native-tests/resolve-route ios/RouteResolver.swift native-tests/ios/main.swift && build/native-tests/resolve-route fixtures/resolve-route.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.3.0",
+    "expo": "~58.0.19",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-webview": "17.2.0",
+    "typescript": "5.9.2",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "expo": ">=55",
+    "react": ">=19",
+    "react-native": ">=0.80",
+    "react-native-webview": "*"
+  }
+}
