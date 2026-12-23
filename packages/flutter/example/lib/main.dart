@@ -28,6 +28,7 @@ class _ExampleScreenState extends State<ExampleScreen> {
   Completer<bool>? _answer;
   String? _nativeRoute;
   var _path = '/';
+  var _media = InlayerMediaPolicy.prompt;
 
   late final _handlers = <String, InlayerHandler>{
     'getPlatform': (_) => Platform.operatingSystem,
@@ -67,12 +68,26 @@ class _ExampleScreenState extends State<ExampleScreen> {
                     'Link',
                     () => setState(() => _path = '/docs/deep/link'),
                   ),
+                ],
+              ),
+              Row(
+                children: [
+                  // Cycles the camera policy: prompt, grant, deny.
+                  _Button(
+                    'Media: ${_media.name}',
+                    () => setState(
+                      () => _media =
+                          InlayerMediaPolicy.values[(_media.index + 1) %
+                              InlayerMediaPolicy.values.length],
+                    ),
+                  ),
                   Expanded(child: Text(_status, style: _text)),
                 ],
               ),
               Expanded(
                 child: InlayerView(
                   path: _path,
+                  media: _media,
                   controller: _controller,
                   handlers: _handlers,
                   routes: [
