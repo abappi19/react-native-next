@@ -7,9 +7,9 @@ import android.view.View
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import dev.axonpack.inlaid.InlaidBridge
-import dev.axonpack.inlaid.InlaidFiles
-import dev.axonpack.inlaid.InlaidRequestInterceptor
+import dev.axonpack.inlayer.InlayerBridge
+import dev.axonpack.inlayer.InlayerFiles
+import dev.axonpack.inlayer.InlayerRequestInterceptor
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
@@ -20,9 +20,9 @@ import io.flutter.plugin.platform.PlatformViewFactory
 /** Registers the `inlayer/view` platform view, which serves the app's `inlayer-www` Flutter assets. */
 class InlayerPlugin : FlutterPlugin {
   override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-    val files = InlaidFiles.assets(
+    val files = InlayerFiles.assets(
       binding.applicationContext.assets,
-      binding.flutterAssets.getAssetFilePathByName("inlayer-www"),
+      binding.flutterAssets.getAssetFilePathByName(InlayerFiles.WEB_DIR),
     )
     val messenger = binding.binaryMessenger
     binding.platformViewRegistry.registerViewFactory(
@@ -46,18 +46,20 @@ private class InlayerPlatformView(
   id: Int,
   args: Map<*, *>,
   messenger: BinaryMessenger,
-  files: InlaidFiles,
+  files: InlayerFiles,
 ) : PlatformView {
   private val webView = WebView(context)
   private val channel = MethodChannel(messenger, "inlayer/view_$id")
-  private val interceptor = InlaidRequestInterceptor(files)
-  private val bridge: InlaidBridge
+  private val interceptor = InlayerRequestInterceptor(files)
+  private val bridge: InlayerBridge
 
   init {
     webView.settings.javaScriptEnabled = true
     webView.settings.domStorageEnabled = true
-    val origin = args["origin"] as? String ?: InlaidRequestInterceptor.ORIGIN
-    bridge = InlaidBridge(webView, origin) { text -> channel.invokeMethod("message", text) }
+    val origin = args["origin"] as? String ?: InlayerRequestInterceptor.ORIGIN
+    bridge = InlayerBridge(webView, origin) { text, sender ->
+      channel.invokeMethod("message", mapOf("text" to text, "origin" to sender.origin, "mainFrame" to sender.isMainFrame))
+    }
     webView.webViewClient = object : WebViewClient() {
       override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = interceptor.intercept(request)
 
@@ -97,11 +99,11 @@ private class InlayerPlatformView(
         "send" -> bridge.send(call.arguments as String)
         "goBack" -> webView.goBack()
         "reload" -> webView.reload()
+        "load" -> webView.loadUrl(call.arguments as String)
         else -> return@setMethodCallHandler result.notImplemented()
       }
       result.success(null)
     }
-    webView.loadUrl(args["url"] as String)
   }
 
   override fun getView(): View = webView

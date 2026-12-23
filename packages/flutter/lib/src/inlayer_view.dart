@@ -133,18 +133,20 @@ class _InlayerViewState extends State<InlayerView> {
   }
 
   void _created(int id) {
+    // The page loads once Dart listens, so the first navigation's checks reach it.
     _channel = MethodChannel('inlayer/view_$id')
-      ..setMethodCallHandler(_onNative);
+      ..setMethodCallHandler(_onNative)
+      ..invokeMethod<void>('load', _origin + widget.path);
   }
 
   Future<Object?> _onNative(MethodCall call) async {
     switch (call.method) {
       case 'message':
-        // The native transport only passes on messages from the main frame on the app origin.
+        final message = call.arguments as Map;
         await _rpc.receive(
-          call.arguments as String,
-          from: _origin,
-          mainFrame: true,
+          message['text'] as String,
+          from: message['origin'] as String,
+          mainFrame: message['mainFrame'] as bool,
         );
       case 'pageStarted':
         _rpc.pageStarted();
@@ -164,7 +166,7 @@ class _InlayerViewState extends State<InlayerView> {
 
   @override
   Widget build(BuildContext context) {
-    final params = {'url': _origin + widget.path, 'origin': _origin};
+    final params = {'origin': _origin};
     const codec = StandardMessageCodec();
     if (Platform.isIOS) {
       // The iOS swipe-back gesture walks the web history natively.

@@ -5,15 +5,15 @@ import WebKit
 /// Registers the `inlayer/view` platform view, which serves the app's `inlayer-www` Flutter assets.
 public final class InlayerPlugin: NSObject, FlutterPlugin {
   public static func register(with registrar: FlutterPluginRegistrar) {
-    let root = Bundle.main.bundleURL.appendingPathComponent(registrar.lookupKey(forAsset: "inlayer-www"))
+    let root = Bundle.main.bundleURL.appendingPathComponent(registrar.lookupKey(forAsset: InlayerFiles.webDir))
     registrar.register(ViewFactory(messenger: registrar.messenger(), files: .directory(root)), withId: "inlayer/view")
   }
 
   private final class ViewFactory: NSObject, FlutterPlatformViewFactory {
     let messenger: FlutterBinaryMessenger
-    let files: InlaidFiles
+    let files: InlayerFiles
 
-    init(messenger: FlutterBinaryMessenger, files: InlaidFiles) {
+    init(messenger: FlutterBinaryMessenger, files: InlayerFiles) {
       self.messenger = messenger
       self.files = files
     }
@@ -31,21 +31,21 @@ public final class InlayerPlugin: NSObject, FlutterPlugin {
 final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDelegate {
   private let webView: WKWebView
   private let channel: FlutterMethodChannel
-  private var bridge: InlaidBridge?
+  private var bridge: InlayerBridge?
   private var canGoBack: NSKeyValueObservation?
 
-  init(frame: CGRect, id: Int64, args: [String: Any], messenger: FlutterBinaryMessenger, files: InlaidFiles) {
+  init(frame: CGRect, id: Int64, args: [String: Any], messenger: FlutterBinaryMessenger, files: InlayerFiles) {
     // WebKit takes scheme handlers only on the configuration the web view is created with.
     let configuration = WKWebViewConfiguration()
-    InlaidSchemeHandler(files: files).install(on: configuration)
+    InlayerSchemeHandler(files: files).install(on: configuration)
     webView = WKWebView(frame: frame, configuration: configuration)
     webView.allowsBackForwardNavigationGestures = true
     channel = FlutterMethodChannel(name: "inlayer/view_\(id)", binaryMessenger: messenger)
     super.init()
 
-    let origin = args["origin"] as? String ?? InlaidSchemeHandler.origin
-    bridge = InlaidBridge(webView: webView, origin: origin) { [weak self] text in
-      self?.channel.invokeMethod("message", arguments: text)
+    let origin = args["origin"] as? String ?? InlayerSchemeHandler.origin
+    bridge = InlayerBridge(webView: webView, origin: origin) { [weak self] text, sender in
+      self?.channel.invokeMethod("message", arguments: ["text": text, "origin": sender.origin, "mainFrame": sender.isMainFrame])
     }
     webView.navigationDelegate = self
     canGoBack = webView.observe(\.canGoBack) { [weak self] webView, _ in
@@ -56,11 +56,12 @@ final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDele
       case "send": self?.bridge?.send(call.arguments as? String ?? "")
       case "goBack": self?.webView.goBack()
       case "reload": self?.webView.reload()
+      case "load":
+        if let url = (call.arguments as? String).flatMap(URL.init(string:)) { self?.webView.load(URLRequest(url: url)) }
       default: return result(FlutterMethodNotImplemented)
       }
       result(nil)
     }
-    if let url = (args["url"] as? String).flatMap(URL.init(string:)) { webView.load(URLRequest(url: url)) }
   }
 
   deinit {
