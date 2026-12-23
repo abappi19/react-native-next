@@ -1,0 +1,181 @@
+# @inlayer/web
+
+The web side of inlayer. Your web app imports it to call the native app it runs in, to answer the
+app's calls, and to build a static export the app can bundle. The same code runs in a plain browser,
+where the bridge reports that it isn't available.
+
+It has no dependencies. The native side is a host package such as `@inlayer/react-native`.
+
+## Install
+
+```sh
+npm install @inlayer/web
+```
+
+## Define the contract
+
+One type lists the methods each side implements. Put it in a file both apps can import.
+
+```ts
+// bridge.ts
+import type { InlayerContract } from "@inlayer/web";
+
+export type AppBridge = InlayerContract<{
+  native: {
+    getUser(id: string): Promise<{ name: string }>;
+    $track(event: string): void;
+  };
+  web: {
+    cartCount(): Promise<number>;
+    $showBanner(text: string): void;
+  };
+}>;
+```
+
+`native` runs in the app and `web` runs in the page. A method whose name starts with `$` sends and
+doesn't wait: it returns `void`, gets no reply and never times out. Every other method returns a
+promise. The type checker rejects a `$` method that returns a value and any other method that
+doesn't return a promise.
+
+## Connect the page
+
+Call `inlayer` once, in code that every page loads, such as a root layout. The app holds its calls
+to the page until then, and in-app navigation needs it.
+
+```ts
+import { inlayer } from "@inlayer/web";
+import type { AppBridge } from "./bridge";
+
+export const bridge = inlayer<AppBridge>({
+  web: {
+    cartCount: async () => cart.length,
+    $showBanner: (text) => showBanner(text),
+  },
+});
+
+const user = await bridge.native.getUser("42");
+bridge.native.$track("opened");
+```
+
+A missing or extra handler in `web` is a type error. Calls reject with an `InlayerError` whose `code`
+is one of:
+
+| Code             | When                                                                         |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `UNKNOWN_METHOD` | The other side has no handler for the method                                 |
+| `FORBIDDEN`      | The app refused the call: it came from another origin or a frame in the page |
+| `HANDLER_FAILED` | The handler threw. `message` is its error message                            |
+| `VERSION`        | The two sides speak different protocol versions                              |
+| `TIMEOUT`        | No answer within `timeoutMs` (30 seconds by default)                         |
+| `UNAVAILABLE`    | The page isn't running inside an app                                         |
+
+In a plain browser, `available` (exported, and on the bridge) is `false`, calls reject at once with
+`UNAVAILABLE`, and `$` calls do nothing.
+
+## Build for the app
+
+An inlayer build is any build with `INLAYER=1` in the environment. `inlayer build` sets it for you.
+
+### Next.js
+
+```js
+// next.config.mjs
+import { withInlayer } from "@inlayer/web/next";
+
+export default withInlayer({});
+```
+
+In an inlayer build, `withInlayer` switches to a static export with unoptimized images and adds the
+`.inlayer.*` extensions for webpack and Turbopack. Every other build gets your config unchanged.
+
+Each App Router page with a dynamic segment exports one placeholder page, which the app serves for
+every value:
+
+```ts
+// app/items/[id]/page.tsx
+import { placeholderParams } from "@inlayer/web/next";
+
+export const generateStaticParams = placeholderParams("id"); // "...slug" for [...slug], "[...opt]" for [[...opt]]
+```
+
+Then build:
+
+```sh
+npx inlayer build next --contract bridge.ts
+```
+
+### Vite
+
+```js
+// vite.config.js
+import { inlayer } from "@inlayer/web/vite";
+
+export default { plugins: [inlayer()] };
+```
+
+```sh
+npx inlayer build spa --contract src/bridge.ts
+```
+
+### Static sites
+
+```sh
+npx inlayer build static --skip-build --out site
+```
+
+## Files that only the app build uses
+
+In an inlayer build, an import without an extension, such as `./platform`, finds
+`platform.inlayer.tsx`, `.inlayer.ts`, `.inlayer.jsx`, `.inlayer.js` or `.inlayer.mjs` before the
+plain file. A browser build never sees those files. An import that names its extension
+(`./platform.ts`) is never swapped.
+
+```ts
+// platform.ts
+export async function platformName(): Promise<string> {
+  return "web browser";
+}
+
+// platform.inlayer.ts
+import { bridge } from "./bridge";
+
+export const platformName = (() =>
+  bridge.native.getPlatform()) satisfies typeof import("./platform").platformName;
+```
+
+The `satisfies` line keeps the two files' exports in step. For HTML, `index.inlayer.html` replaces
+`index.html` in a Vite build, and the host swaps any `x.inlayer.html` for `x.html` when it copies the
+export into the app.
+
+## CLI
+
+```
+inlayer build <next|spa|static> [--out <dir>] [--csp <policy>] [--contract <file>] [--skip-build]
+```
+
+| Option         | Default                     | What it does                                                         |
+| -------------- | --------------------------- | -------------------------------------------------------------------- |
+| `next`         |                             | Runs `next build`, then builds the route table from Next's manifest  |
+| `spa`          |                             | Runs `npm run build`; unknown paths get `index.html`                 |
+| `static`       |                             | Runs `npm run build`; unknown paths get `404.html`                   |
+| `--out`        | `out` for next, else `dist` | The export folder                                                    |
+| `--csp`        | a strict same-origin policy | The Content Security Policy sent with every HTML page                |
+| `--contract`   |                             | Writes `_inlayer/contract.json` with the method names from this file |
+| `--skip-build` |                             | Uses the export already on disk                                      |
+
+It writes `_inlayer/routes.json` into the export. It exits with 1 when the export is missing or a
+dynamic page wasn't exported, and with 2 on bad usage.
+
+## Sharing the contract between repos
+
+When the web app and the native app live in different repos, publish the contract as a small types
+package, or emit it and copy the file:
+
+```sh
+npx tsc bridge.ts --declaration --emitDeclarationOnly --outDir types
+```
+
+## Protocol
+
+The bridge protocol, the route table and the build rules are in `spec/` in the repo. Every host
+follows them.

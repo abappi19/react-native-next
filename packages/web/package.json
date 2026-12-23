@@ -1,0 +1,76 @@
+{
+  "name": "@inlayer/web",
+  "version": "0.0.0",
+  "description": "The web side of inlayer: a typed two-way bridge to the native app, and the build step for Next.js, Vite and static sites",
+  "keywords": [
+    "bridge",
+    "nextjs",
+    "rpc",
+    "static-export",
+    "vite",
+    "webview"
+  ],
+  "homepage": "https://github.com/axonpack/inlayer#readme",
+  "bugs": {
+    "url": "https://github.com/axonpack/inlayer/issues"
+  },
+  "license": "MIT",
+  "author": "Md Asadujjaman <abappi2019@gmail.com> (https://github.com/abappi19)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/axonpack/inlayer.git",
+    "directory": "packages/web"
+  },
+  "bin": {
+    "inlayer": "build/cli.js"
+  },
+  "files": [
+    "build",
+    "CHANGELOG.md",
+    "REFERENCE.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "default": "./build/index.js"
+    },
+    "./next": {
+      "types": "./build/next.d.ts",
+      "default": "./build/next.js"
+    },
+    "./vite": {
+      "types": "./build/vite.d.ts",
+      "default": "./build/vite.js"
+    },
+    "./host": {
+      "types": "./build/host.d.ts",
+      "default": "./build/host.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf build && tsc && chmod +x build/cli.js",
+    "test": "vitest run",
+    "check-types": "tsc -p tsconfig.check.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.2",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "typescript": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  }
+}
