@@ -1,0 +1,125 @@
+# Bridge protocol
+
+How a page running in the app calls the host (the native app around it), and how the host calls the
+page. Every host (React Native, Flutter, Kotlin Multiplatform) and the web package `@inlaid/web`
+follow this file and run `fixtures/rpc.json`.
+
+Protocol version: `1`.
+
+## Transport (internal)
+
+Web code never touches the transport. It imports `@inlaid/web`, which is the only user of the names
+below. They are internal and may change with the protocol version.
+
+Every message is a JSON text sent as a string. Nothing is evaluated: no `eval`, no functions, no
+code in a message.
+
+- **Page to host.** Before any page script runs, the host puts a non-enumerable, frozen
+  `window.__inlaidTransport` into the main frame, for the app origin only:
+
+  ```ts
+  interface InlaidTransport {
+    postMessage(text: string): void;
+  }
+  ```
+
+  `@inlaid/web` sends with `__inlaidTransport.postMessage(JSON.stringify(message))`. When it's missing,
+  the page isn't running inside an app, `available` is false, and calls fail with `UNAVAILABLE`. On
+  Android the object comes from the system web view's message listener, so it may be enumerable.
+
+- **Host to page.** The host runs this in the main frame, and only while the main frame's URL has the
+  app origin:
+
+  ```js
+  window.dispatchEvent(new MessageEvent("__inlaid", { data: text }));
+  ```
+
+  `@inlaid/web` listens for the `__inlaid` event on `window` and reads `event.data`.
+
+App origins: `inlaid://localhost` on iOS and `https://inlaid.localhost` on Android. A debug build that
+loads a dev server uses the dev server's origin instead.
+
+## Messages
+
+| Kind   | Shape                                                                          | Sent by         |
+| ------ | ------------------------------------------------------------------------------ | --------------- |
+| Call   | `{ "v": 1, "id": "7", "method": "getUser", "args": ["1"] }`                    | either side     |
+| Signal | `{ "v": 1, "method": "$track", "args": [{ "name": "open" }] }`                 | either side     |
+| Result | `{ "v": 1, "id": "7", "ok": true, "value": { "name": "Ada" } }`                | the side called |
+| Error  | `{ "v": 1, "id": "7", "ok": false, "error": { "code": "…", "message": "…" } }` | the side called |
+| Ready  | `{ "v": 1, "ready": true }`                                                    | page            |
+
+- `v` is the protocol version. `id` is a string the caller picks, unique among its open calls.
+- `args` is a JSON array. A missing `args` means `[]`. A `value` of `undefined` is left out.
+- A message that isn't a JSON object, or has no number `v`, or a `method` that isn't a string, or
+  `args` that isn't an array, is ignored without a reply.
+
+## `$` methods
+
+A method whose name starts with `$` is fire-and-forget: the caller sends a signal with no `id`,
+doesn't wait, and gets nothing back. The receiver never answers a `$` method, even when the message
+carries an `id` or the method is unknown. Every other method returns a promise on the caller's side
+and always gets exactly one result or error.
+
+Method names match `^\$?[A-Za-z_][A-Za-z0-9_]*$`. Names starting with `inlaid:` or `$inlaid:` are
+reserved for the protocol:
+
+| Method             | Direction   | Args                    | Meaning                                    |
+| ------------------ | ----------- | ----------------------- | ------------------------------------------ |
+| `$inlaid:navigate` | host → page | `[path]`                | Client-side navigation to `path`           |
+| `$inlaid:error`    | page → host | `[{ message, stack? }]` | An uncaught error or rejection in the page |
+
+## Errors
+
+| Code             | Raised by | When                                                                                                              |
+| ---------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| `UNKNOWN_METHOD` | receiver  | No handler for the method. Only own handler names count, so `toString`, `constructor` and `__proto__` are unknown |
+| `FORBIDDEN`      | host      | The call came from another origin or from a frame inside the page                                                 |
+| `HANDLER_FAILED` | receiver  | The handler threw or rejected. `message` is the error's message                                                   |
+| `VERSION`        | receiver  | `v` isn't a version the receiver speaks                                                                           |
+| `TIMEOUT`        | caller    | No answer in time (30 seconds by default). The call is dropped                                                    |
+| `UNAVAILABLE`    | caller    | The page called the host outside an app (no `__inlaidTransport`). The call fails at once                          |
+
+The receiver checks in this order: version, origin and frame, method, handler. A failed check on a
+call with an `id` gets an error reply. A failed check on a signal is dropped.
+
+## Origin and frame checks
+
+The host accepts a message only when it comes from the main frame and the sender's origin is the app
+origin. Hosts whose transport already limits `__inlaidTransport` to the main frame and the app origin still
+check both on every message. The page accepts messages only through the `__inlaid` event on `window`.
+
+## Handshake and queue
+
+- The page sends `ready` once its bridge is installed, on every page load.
+- The host holds every call and signal for the page in a queue until `ready` arrives, then sends them
+  in order. Calls from the host keep their timeout while they wait.
+- When the main frame starts loading a new document (a reload, or a navigation that isn't a
+  same-document history change), the host marks the page not ready again. Calls already sent to the
+  old document fail with `TIMEOUT`.
+- The page never waits for the host: `__inlaidTransport` exists before page scripts run.
+
+## Contract file
+
+`inlaid build` writes `_inlaid/contract.json` next to `_inlaid/routes.json` when the app has a contract:
+
+```json
+{ "version": 1, "native": ["getUser", "$track"], "web": ["cartCount", "$navigate"] }
+```
+
+`native` lists the methods the host implements and `web` the ones the page implements. In debug
+builds each side compares its handlers with its list and warns about missing and extra names.
+Release builds don't read it.
+
+## Fixtures
+
+`fixtures/rpc.json` runs a receiver with three handlers and checks its reply to each message:
+
+- `echo(x)` returns `x`
+- `fail()` throws an error with the message `boom`
+- `$log(...args)` records its arguments
+
+Each case gives the sender (`origin`, `mainFrame`), the message text, the expected reply (or `null`
+for none) and the expected handler calls. A reply's `error` is compared by `code` only, except for
+`HANDLER_FAILED`, where `message` is compared too. The receiver's app origin is the fixture's
+`origin`.
