@@ -1,4 +1,4 @@
-package dev.axonpack.inlaid
+package dev.axonpack.inlayer
 
 import android.net.Uri
 import android.webkit.MimeTypeMap
@@ -8,13 +8,13 @@ import java.io.ByteArrayInputStream
 import java.net.URLDecoder
 
 /**
- * Serves the exported web app on `https://inlaid.localhost` (`spec/ROUTES.md`). The host calls
+ * Serves the exported web app on `https://inlayer.localhost` (`spec/ROUTES.md`). The host calls
  * [intercept] from its web view client's `shouldInterceptRequest` and returns the result when it
  * isn't null. It works with any `WebView`, whoever created it.
  */
-class InlaidRequestInterceptor(private val files: InlaidFiles) {
+class InlayerRequestInterceptor(private val files: InlayerFiles) {
   private val table: RouteTable? by lazy {
-    runCatching { parseRouteTable(read("/_inlaid/routes.json")!!.decodeToString()) }.getOrNull()
+    runCatching { parseRouteTable(read("/_inlayer/routes.json")!!.decodeToString()) }.getOrNull()
   }
 
   fun intercept(request: WebResourceRequest): WebResourceResponse? = intercept(request.url)
@@ -47,7 +47,7 @@ class InlaidRequestInterceptor(private val files: InlaidFiles) {
     else MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
 
   companion object {
-    const val HOST = "inlaid.localhost"
+    const val HOST = "inlayer.localhost"
     const val ORIGIN = "https://$HOST"
   }
 }

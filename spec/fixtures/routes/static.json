@@ -2,7 +2,7 @@
   "files": ["/index.html", "/about.html", "/blog/index.html", "/assets/app.js", "/404.html"],
   "table": {
     "version": 1,
-    "placeholder": "__inlaid__",
+    "placeholder": "__inlayer__",
     "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; frame-ancestors 'none'",
     "routes": []
   },

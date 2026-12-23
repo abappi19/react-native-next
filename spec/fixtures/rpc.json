@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "origin": "https://inlaid.localhost",
+  "origin": "https://inlayer.localhost",
   "handlers": ["echo", "fail", "$log"],
   "cases": [
     {
       "name": "call returns the handler's value",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"id\":\"1\",\"method\":\"echo\",\"args\":[\"hi\"]}",
@@ -21,7 +21,7 @@
     {
       "name": "missing args means none",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"id\":\"2\",\"method\":\"echo\"}",
@@ -35,7 +35,7 @@
     {
       "name": "handler error",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"id\":\"3\",\"method\":\"fail\",\"args\":[]}",
@@ -53,7 +53,7 @@
     {
       "name": "unknown method",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"id\":\"4\",\"method\":\"missing\",\"args\":[]}",
@@ -70,7 +70,7 @@
     {
       "name": "inherited name is unknown",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"id\":\"5\",\"method\":\"toString\",\"args\":[]}",
@@ -87,7 +87,7 @@
     {
       "name": "prototype key is unknown",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"id\":\"6\",\"method\":\"__proto__\",\"args\":[]}",
@@ -104,7 +104,7 @@
     {
       "name": "signal runs and gets no reply",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"method\":\"$log\",\"args\":[\"x\",1]}",
@@ -114,7 +114,7 @@
     {
       "name": "signal with an id still gets no reply",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"id\":\"7\",\"method\":\"$log\",\"args\":[\"y\"]}",
@@ -124,7 +124,7 @@
     {
       "name": "unknown signal is dropped",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"method\":\"$missing\",\"args\":[]}",
@@ -134,7 +134,7 @@
     {
       "name": "newer version on a call",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":2,\"id\":\"8\",\"method\":\"echo\",\"args\":[\"hi\"]}",
@@ -151,7 +151,7 @@
     {
       "name": "newer version on a signal",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":2,\"method\":\"$log\",\"args\":[\"z\"]}",
@@ -178,7 +178,7 @@
     {
       "name": "frame inside the page",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": false
       },
       "message": "{\"v\":1,\"id\":\"10\",\"method\":\"echo\",\"args\":[\"hi\"]}",
@@ -205,7 +205,7 @@
     {
       "name": "not JSON",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{not json",
@@ -215,7 +215,7 @@
     {
       "name": "not an object",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "[1,2]",
@@ -225,7 +225,7 @@
     {
       "name": "no version",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"id\":\"11\",\"method\":\"echo\",\"args\":[]}",
@@ -235,7 +235,7 @@
     {
       "name": "args not an array",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"id\":\"12\",\"method\":\"echo\",\"args\":\"hi\"}",
@@ -245,7 +245,7 @@
     {
       "name": "ready is not a call",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
       "message": "{\"v\":1,\"ready\":true}",
@@ -256,10 +256,10 @@
     {
       "name": "page error report",
       "from": {
-        "origin": "https://inlaid.localhost",
+        "origin": "https://inlayer.localhost",
         "mainFrame": true
       },
-      "message": "{\"v\":1,\"method\":\"$inlaid:error\",\"args\":[{\"message\":\"boom\",\"stack\":\"at x\"}]}",
+      "message": "{\"v\":1,\"method\":\"$inlayer:error\",\"args\":[{\"message\":\"boom\",\"stack\":\"at x\"}]}",
       "reply": null,
       "calls": [],
       "webErrors": ["boom"]

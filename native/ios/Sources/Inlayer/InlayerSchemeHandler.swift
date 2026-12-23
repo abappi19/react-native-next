@@ -2,24 +2,24 @@ import Foundation
 import UniformTypeIdentifiers
 import WebKit
 
-/// Serves the exported web app on `inlaid://localhost` (`spec/ROUTES.md`). WebKit only takes a scheme
+/// Serves the exported web app on `inlayer://localhost` (`spec/ROUTES.md`). WebKit only takes a scheme
 /// handler before the web view exists, so the host calls `install(on:)` on the configuration it
 /// creates the web view with.
-@objc(InlaidSchemeHandler)
-public final class InlaidSchemeHandler: NSObject, WKURLSchemeHandler {
-  @objc public static let scheme = "inlaid"
-  @objc public static let origin = "inlaid://localhost"
+@objc(InlayerSchemeHandler)
+public final class InlayerSchemeHandler: NSObject, WKURLSchemeHandler {
+  @objc public static let scheme = "inlayer"
+  @objc public static let origin = "inlayer://localhost"
 
-  private let files: InlaidFiles
-  private lazy var table: RouteTable? = files.url("/_inlaid/routes.json")
+  private let files: InlayerFiles
+  private lazy var table: RouteTable? = files.url("/_inlayer/routes.json")
     .flatMap { try? Data(contentsOf: $0) }
     .flatMap { try? JSONDecoder().decode(RouteTable.self, from: $0) }
 
-  public init(files: InlaidFiles) {
+  public init(files: InlayerFiles) {
     self.files = files
   }
 
-  /// Serves the app bundle's `inlaid-www` folder.
+  /// Serves the app bundle's `inlayer-www` folder.
   @objc public convenience override init() {
     self.init(files: .bundle)
   }

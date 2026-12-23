@@ -2,24 +2,30 @@ import Foundation
 import WebKit
 
 /// The bridge's transport (`spec/RPC.md`) on any `WKWebView`, whoever created it. It puts the private
-/// `window.__inlaidTransport` into the main frame for `@inlaid/web`, hands each message from the
-/// main frame on `origin` to `onMessage`, and `send`s to the page as an `__inlaid` event. Attach it before loading the page. The
+/// `window.__inlayerTransport` into the main frame for the web package, hands every message to
+/// `onMessage` with its sender, and `send`s to the page as an `__inlayer` event. Attach it before loading the page. The
 /// protocol on top (ids, `$` methods, the ready queue) is the host's.
-public final class InlaidBridge: NSObject, WKScriptMessageHandler {
+/// Where a message came from: its frame's origin, and whether that frame is the main one.
+public struct InlayerSender: Equatable {
+  public let origin: String
+  public let isMainFrame: Bool
+}
+
+public final class InlayerBridge: NSObject, WKScriptMessageHandler {
   /// The message handler's name, the page global and the event type are internal to the protocol.
-  static let name = "__inlaid"
+  static let name = "__inlayer"
 
   private static let pageScript = """
-    Object.defineProperty(window, "__inlaidTransport", { value: Object.freeze({
-      postMessage: function (text) { window.webkit.messageHandlers.__inlaid.postMessage(String(text)); }
+    Object.defineProperty(window, "__inlayerTransport", { value: Object.freeze({
+      postMessage: function (text) { window.webkit.messageHandlers.__inlayer.postMessage(String(text)); }
     }) });
     """
 
   private weak var webView: WKWebView?
   private let origin: String
-  private let onMessage: (String) -> Void
+  private let onMessage: (String, InlayerSender) -> Void
 
-  public init(webView: WKWebView, origin: String = InlaidSchemeHandler.origin, onMessage: @escaping (String) -> Void) {
+  public init(webView: WKWebView, origin: String = InlayerSchemeHandler.origin, onMessage: @escaping (String, InlayerSender) -> Void) {
     self.webView = webView
     self.origin = origin
     self.onMessage = onMessage
@@ -31,10 +37,9 @@ public final class InlaidBridge: NSObject, WKScriptMessageHandler {
   }
 
   public func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-    guard message.frameInfo.isMainFrame, Self.origin(of: message.frameInfo.securityOrigin) == origin,
-      let text = message.body as? String
-    else { return }
-    onMessage(text)
+    guard let text = message.body as? String else { return }
+    // The host checks the sender, so it can answer FORBIDDEN in the order spec/RPC.md gives.
+    onMessage(text, InlayerSender(origin: Self.origin(of: message.frameInfo.securityOrigin), isMainFrame: message.frameInfo.isMainFrame))
   }
 
   /// Sends `text` to the page, but only while the main frame is on `origin`. Call it on the main thread.

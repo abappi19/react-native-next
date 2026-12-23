@@ -1,4 +1,4 @@
-package dev.axonpack.inlaid
+package dev.axonpack.inlayer
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals

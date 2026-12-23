@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 
-@testable import Inlaid
+@testable import Inlayer
 
 /// Runs RouteResolver against the shared fixtures in `spec/fixtures/routes`, like every other port.
 final class ResolveRouteTests: XCTestCase {
