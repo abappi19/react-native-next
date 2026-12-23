@@ -1,7 +1,5 @@
 package dev.axonpack.inlayer
 
-import dev.axonpack.inlaid.RouteResolver
-import dev.axonpack.inlaid.RouteTable
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride

@@ -9,7 +9,7 @@ plugins {
 
 // The shared core in native/android: the resolver is plain Kotlin, so every target compiles it; the
 // interceptor, the files source and the transport compile into the Android target only.
-val nativeAndroid = rootDir.resolve("../../native/android/src/main/java/dev/axonpack/inlaid")
+val nativeAndroid = rootDir.resolve("../../native/android/src/main/java/dev/axonpack/inlayer")
 val nativeCommonSources by tasks.registering(Sync::class) {
     from(nativeAndroid) { include("RouteResolver.kt") }
     into(layout.buildDirectory.dir("native/common"))

@@ -1,6 +1,5 @@
 package dev.axonpack.inlayer
 
-import dev.axonpack.inlaid.RouteTable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean

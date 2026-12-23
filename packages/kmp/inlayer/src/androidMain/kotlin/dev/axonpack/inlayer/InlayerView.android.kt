@@ -16,9 +16,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-import dev.axonpack.inlaid.InlaidBridge
-import dev.axonpack.inlaid.InlaidFiles
-import dev.axonpack.inlaid.InlaidRequestInterceptor
 import kotlinx.coroutines.launch
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -34,7 +31,7 @@ public actual fun InlayerView(
     val currentRules by rememberUpdatedState(rules)
     val currentOnNativeRoute by rememberUpdatedState(onNativeRoute)
     var canGoBack by remember { mutableStateOf(false) }
-    val origin = InlaidRequestInterceptor.ORIGIN
+    val origin = InlayerRequestInterceptor.ORIGIN
 
     AndroidView(
         modifier = modifier,
@@ -42,7 +39,7 @@ public actual fun InlayerView(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                val interceptor = InlaidRequestInterceptor(InlaidFiles.assets(context.assets, "inlayer-www"))
+                val interceptor = InlayerRequestInterceptor(InlayerFiles.assets(context.assets))
                 webViewClient =
                     object : WebViewClient() {
                         override fun shouldInterceptRequest(
@@ -78,11 +75,10 @@ public actual fun InlayerView(
                             canGoBack = view.canGoBack()
                         }
                     }
-                // The core transport only passes on messages from the main frame on the app origin.
-                lateinit var transport: InlaidBridge
+                lateinit var transport: InlayerBridge
                 transport =
-                    InlaidBridge(this, origin) { text ->
-                        scope.launch { bridge.receive(text, origin, mainFrame = true)?.let(transport::send) }
+                    InlayerBridge(this, origin) { text, sender ->
+                        scope.launch { bridge.receive(text, sender.origin, sender.isMainFrame)?.let(transport::send) }
                     }
                 bridge.origin = origin
                 bridge.transport = transport::send
