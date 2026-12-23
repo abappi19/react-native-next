@@ -113,6 +113,9 @@ On Android, the back button walks the web history while there is any, through a 
 needs a route above the view, which `MaterialApp`, `CupertinoApp` and `WidgetsApp` with
 `onGenerateRoute` all give. On iOS the swipe from the left edge walks the web history.
 
+Android's web view skips history entries that were added without a user gesture. So after a new
+`path` moves the page, `goBack()` on Android goes one entry further back than on iOS.
+
 ## Security
 
 - Only pages from the app's origin, in the main frame, can call `handlers`. Anything else gets
