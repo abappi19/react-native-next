@@ -27,6 +27,26 @@ appId: dev.axonpack.inlayer.example
 - tapOn: "Item 123"
 - assertVisible: "/items/123"
 - assertVisible: "Next item"
+
+# After a history change the bridge still delivers app-to-page calls (a page callback must not reset it).
+- tapOn: "Banner"
+- assertVisible: "Banner sent"
+- tapOn: "Cart"
+- assertVisible: "Cart: 3"
+
+# The app moves the page with the web app's router, as a deep link into a running app does.
+- tapOn: "Open shop"
+- assertVisible: "/shop"
+- tapOn: "Back"
+- assertVisible: "/items/123"
+
+# A full reload resets the bridge (the new document's load marker) and calls work again once it's ready.
+- tapOn: "Reload page"
+- assertVisible: "Next item"
+- tapOn: "Banner"
+- assertVisible: "Banner sent"
+- tapOn: "Cart"
+- assertVisible: "Cart: 3"
 - tapOn: "Back"
 - assertVisible: "Home"
 - tapOn: "Docs: getting/started"

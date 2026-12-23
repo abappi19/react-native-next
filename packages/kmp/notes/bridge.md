@@ -18,4 +18,6 @@ Calls between the page and the app, following `spec/RPC.md`.
 
 **The receiver checks in the spec's order:** version, then frame and origin, then method, then handler. On Android the transport passes each message's sender (`InlayerSender`), and on iOS the script message's frame info gives the same.
 
+**A new document announces itself.** The transport script posts `__inlayer:load` on the bridge's own channel before anything else, and the bridge goes back to queueing when it arrives. Web view callbacks such as `onPageStarted` can't be used for this: some fire for history changes after the page is ready, which would leave calls queued forever. On Android the KMP view adds the script itself until `native/android`'s `InlayerBridge` sends the marker.
+
 **Use it from the main thread.** The pending calls and the queue aren't locked; Compose callers are on the main thread already.

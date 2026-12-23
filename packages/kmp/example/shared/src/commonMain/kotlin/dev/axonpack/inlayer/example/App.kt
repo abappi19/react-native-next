@@ -55,7 +55,11 @@ fun App() {
             Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Choice("Back") { state.goBack() }
                 Choice("Cart") { scope.launch { status = "Cart: ${bridge.call<Int>("cartCount")}" } }
-                Choice("Banner") { bridge.send("\$showBanner", "Hello from Kotlin") }
+                Choice("Banner") {
+                    bridge.send("\$showBanner", "Hello from Kotlin")
+                    status = "Banner sent"
+                }
+                Choice("Open shop") { state.navigate("/shop") }
                 BasicText(status, Modifier.padding(8.dp))
             }
             InlayerView(state, bridge, Modifier.fillMaxSize(), rules, onNativeRoute = { nativeScreen = it })
