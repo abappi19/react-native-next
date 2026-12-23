@@ -161,12 +161,27 @@ inlayer build <next|spa|static> [--out <dir>] [--csp <policy>] [--contract <file
 | `spa`          |                             | Runs `npm run build`; unknown paths get `index.html`                 |
 | `static`       |                             | Runs `npm run build`; unknown paths get `404.html`                   |
 | `--out`        | `out` for next, else `dist` | The export folder                                                    |
-| `--csp`        | a strict same-origin policy | The Content Security Policy sent with every HTML page                |
+| `--csp`        | the policy below            | The Content Security Policy sent with every HTML page                |
 | `--contract`   |                             | Writes `_inlayer/contract.json` with the method names from this file |
 | `--skip-build` |                             | Uses the export already on disk                                      |
 
 It writes `_inlayer/routes.json` into the export. It exits with 1 when the export is missing or a
 dynamic page wasn't exported, and with 2 on bad usage.
+
+### Content Security Policy
+
+Every HTML page is served with this policy unless you pass `--csp`:
+
+```
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'
+```
+
+`--csp` replaces the whole policy, so start from this one and add what the app needs. For
+WebAssembly, add `'wasm-unsafe-eval'` to `script-src`. For scripts from a CDN, add its origin:
+
+```sh
+npx inlayer build next --csp "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.example.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-ancestors 'none'"
+```
 
 ## Sharing the contract between repos
 
