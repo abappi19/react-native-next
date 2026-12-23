@@ -4,12 +4,12 @@ plugins {
 }
 
 android {
-    namespace = "dev.axonpack.inlay.example"
+    namespace = "dev.axonpack.inlaid.example"
     // Compose 1.13 needs API 37.1.
     compileSdk { version = release(libs.versions.android.compileSdk.get().toInt()) { minorApiLevel = 1 } }
 
     defaultConfig {
-        applicationId = "dev.axonpack.inlay.example"
+        applicationId = "dev.axonpack.inlaid.example"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

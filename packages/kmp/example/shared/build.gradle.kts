@@ -13,7 +13,7 @@ kotlin {
         }
     }
     android {
-        namespace = "dev.axonpack.inlay.example.shared"
+        namespace = "dev.axonpack.inlaid.example.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
@@ -21,8 +21,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // The library under test: resolved to ../inlay (see settings.gradle.kts).
-            implementation("dev.axonpack:inlay:0.1.0")
+            // The library under test: resolved to ../inlaid (see settings.gradle.kts).
+            implementation("dev.axonpack:inlaid:0.1.0")
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)

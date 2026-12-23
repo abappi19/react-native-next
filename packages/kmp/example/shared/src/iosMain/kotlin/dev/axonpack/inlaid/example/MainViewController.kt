@@ -1,4 +1,4 @@
-package dev.axonpack.inlay.example
+package dev.axonpack.inlaid.example
 
 import androidx.compose.ui.window.ComposeUIViewController
 

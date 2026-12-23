@@ -1,4 +1,4 @@
-package dev.axonpack.inlay.example
+package dev.axonpack.inlaid.example
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

@@ -13,7 +13,7 @@ kotlin {
     abiValidation {}
 
     android {
-        namespace = "dev.axonpack.inlay"
+        namespace = "dev.axonpack.inlaid"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
@@ -44,10 +44,10 @@ mavenPublishing {
     signAllPublications()
 
     pom {
-        name = "Inlay"
+        name = "Inlaid"
         description = "Runs a web app's static build inside a Kotlin Multiplatform app, with a typed bridge to native code."
         inceptionYear = "2026"
-        url = "https://github.com/axonpack/inlay/"
+        url = "https://github.com/axonpack/inlaid/"
         licenses {
             license {
                 name = "MIT License"
@@ -63,9 +63,9 @@ mavenPublishing {
             }
         }
         scm {
-            url = "https://github.com/axonpack/inlay/"
-            connection = "scm:git:git://github.com/axonpack/inlay.git"
-            developerConnection = "scm:git:ssh://git@github.com/axonpack/inlay.git"
+            url = "https://github.com/axonpack/inlaid/"
+            connection = "scm:git:git://github.com/axonpack/inlaid.git"
+            developerConnection = "scm:git:ssh://git@github.com/axonpack/inlaid.git"
         }
     }
 }

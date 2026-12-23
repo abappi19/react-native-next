@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-tasks=(spotlessCheck :inlay:checkKotlinAbi :inlay:testAndroidHostTest)
-[ "$(uname -s)" = Darwin ] && tasks+=(:inlay:iosSimulatorArm64Test)
+tasks=(spotlessCheck :inlaid:checkKotlinAbi :inlaid:testAndroidHostTest)
+[ "$(uname -s)" = Darwin ] && tasks+=(:inlaid:iosSimulatorArm64Test)
 
 ./gradlew "${tasks[@]}" "$@"
 ./gradlew -p example :androidApp:assembleDebug "$@"

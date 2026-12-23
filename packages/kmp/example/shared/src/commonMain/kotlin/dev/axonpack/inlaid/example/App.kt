@@ -1,4 +1,4 @@
-package dev.axonpack.inlay.example
+package dev.axonpack.inlaid.example
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +10,6 @@ import androidx.compose.ui.Modifier
 @Composable
 fun App() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        BasicText("Inlay example")
+        BasicText("Inlaid example")
     }
 }

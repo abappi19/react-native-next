@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "inlay-kmp"
-include(":inlay")
+rootProject.name = "inlaid-kmp"
+include(":inlaid")
