@@ -1,0 +1,99 @@
+{
+  "name": "@inlayer/react-native",
+  "version": "0.0.0",
+  "description": "Run a statically exported web app inside a React Native app, with every route resolved on device and a typed two-way bridge",
+  "keywords": [
+    "expo",
+    "nextjs",
+    "react-native",
+    "static-export",
+    "vite",
+    "webview"
+  ],
+  "homepage": "https://github.com/axonpack/inlayer#readme",
+  "bugs": {
+    "url": "https://github.com/axonpack/inlayer/issues"
+  },
+  "license": "MIT",
+  "author": "Md Asadujjaman <abappi2019@gmail.com> (https://github.com/abappi19)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/axonpack/inlayer.git",
+    "directory": "packages/react-native"
+  },
+  "files": [
+    "InlayerReactNative.podspec",
+    "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md",
+    "REFERENCE.md",
+    "android/build.gradle",
+    "android/src/main",
+    "android/core",
+    "app.plugin.js",
+    "build",
+    "ios",
+    "react-native.config.js",
+    "src",
+    "!**/__tests__"
+  ],
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "react-native": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf build && scripts/copy-native-core.sh && bun build src/plugin.ts --target=node --format=cjs --external expo --outfile build/plugin.cjs",
+    "test": "vitest run",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@inlayer/web": "workspace:*",
+    "escape-string-regexp": "^4.0.0",
+    "invariant": "2.2.4"
+  },
+  "devDependencies": {
+    "@types/invariant": "^2.2.37",
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.3.0",
+    "expo": "~58.0.19",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "typescript": "5.9.2",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "expo": ">=55",
+    "react": ">=19",
+    "react-native": ">=0.80"
+  },
+  "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    }
+  },
+  "codegenConfig": {
+    "name": "InlayerWebViewSpec",
+    "type": "all",
+    "jsSrcsDir": "./src/webview",
+    "android": {
+      "javaPackageName": "dev.axonpack.inlayer.webview"
+    },
+    "ios": {
+      "componentProvider": {
+        "InlayerWebView": "InlayerWebView"
+      },
+      "modulesProvider": {
+        "InlayerWebViewModule": "InlayerWebViewModule"
+      }
+    }
+  }
+}

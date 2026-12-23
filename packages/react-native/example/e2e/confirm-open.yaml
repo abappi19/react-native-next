@@ -1,0 +1,14 @@
+# Taps "Open" on the iOS prompt that a link from outside the app shows, if it shows.
+# The prompt can come back once while the app is still starting, so this answers it twice.
+appId: dev.axonpack.inlayer.example
+---
+- repeat:
+    times: 2
+    commands:
+      - extendedWaitUntil:
+          visible: "^Open$"
+          timeout: 3000
+          optional: true
+      - tapOn:
+          text: "^Open$"
+          optional: true

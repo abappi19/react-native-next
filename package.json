@@ -3,6 +3,7 @@
   "private": true,
   "workspaces": [
     "packages/*",
+    "packages/react-native/example",
     "example/web"
   ],
   "scripts": {

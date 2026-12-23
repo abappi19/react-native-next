@@ -8,6 +8,10 @@
     "**/.gradle/**",
     "**/.build/**",
     "bun.lock",
-    "native"
+    "native",
+    "packages/react-native/src/webview",
+    "packages/react-native/ios",
+    "packages/react-native/android",
+    "**/.expo/**"
   ]
 }

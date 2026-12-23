@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "inlayer-example",
+    "slug": "inlayer-example",
+    "version": "1.0.0",
+    "scheme": "inlayerexample",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "dev.axonpack.inlayer.example"
+    },
+    "android": {
+      "package": "dev.axonpack.inlayer.example"
+    },
+    "plugins": [
+      [
+        "@inlayer/react-native",
+        {
+          "webDir": "../../../example/web/out"
+        }
+      ]
+    ]
+  }
+}

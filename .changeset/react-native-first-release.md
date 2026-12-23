@@ -1,0 +1,12 @@
+---
+"@inlayer/react-native": minor
+---
+
+First release of the React Native host.
+
+- `InlayerView` shows the bundled web build on `inlayer://localhost` (iOS) or `https://inlayer.localhost` (Android), with every route resolved from the build's route table and no local server
+- `createBridge<Contract>({ native })` is the app's side of the bridge: typed handlers for the page and typed calls to it through `web`, including `$` methods that send without waiting
+- Only the main frame on the app's origin can call the app; other callers get `FORBIDDEN`
+- `path` changes move the page in place, Android back and the iOS swipe walk the web history, and `routes` rules send paths to native screens or the browser
+- The config plugin copies the web build into `inlayer-www`, declares `INTERNET` on Android and keeps `_inlayer/` and `_next/` in the APK
+- Brings its own copy of react-native-webview under its own names, so it can sit next to an app's react-native-webview
