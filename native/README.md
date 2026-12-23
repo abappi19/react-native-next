@@ -9,9 +9,11 @@ their web view.
 | Resolver (`spec/ROUTES.md`)      | `RouteResolver.swift`                                                                       | `RouteResolver.kt` (plain Kotlin), `RouteTableJson.kt`                              |
 | Serving the export               | `InlaidSchemeHandler`: `install(on:)` a `WKWebViewConfiguration` before the web view exists | `InlaidRequestInterceptor`: call `intercept(request)` from `shouldInterceptRequest` |
 | Reading files                    | `InlaidFiles`: `.bundle`, `.directory(url)` or your own                                     | `InlaidFiles`: `assets(assetManager)` or your own                                   |
-| Bridge transport (`spec/RPC.md`) | `InlaidBridge(webView:onMessage:)`, `send(_:)`                                              | `InlaidBridge(webView, onMessage = …)`, `send(text)`                                |
+| Bridge transport (`spec/RPC.md`) | `InlaidBridge(webView:onMessage:)`, `send(_:)`, `InlaidSender`                              | `InlaidBridge(webView, onMessage = …)`, `send(text)`, `InlaidSender`                |
 
-The transport moves message text only. Ids, `$` methods and the ready queue belong to the host.
+The transport moves message text and tells the host who sent it. The host runs the checks in
+`spec/RPC.md` (version, then origin and frame, so it can answer `FORBIDDEN`), and owns ids, `$`
+methods and the ready queue.
 
 WebKit takes URL scheme handlers only when the web view is created, so on iOS the host needs the
 configuration first. On Android the interceptor and the transport work on any existing `WebView`; the

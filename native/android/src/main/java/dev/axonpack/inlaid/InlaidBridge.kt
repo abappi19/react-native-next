@@ -8,14 +8,17 @@ import org.json.JSONObject
 
 /**
  * The bridge's transport (`spec/RPC.md`) on any `WebView`, whoever created it. It puts the private
- * `window.__inlaidTransport` into pages from [origin] only, for `@inlaid/web`, hands each
- * message from the main frame to [onMessage], and [send]s to the page as an `__inlaid` event. Attach it before loading the page. The protocol on
+ * `window.__inlaidTransport` into pages from [origin] only, for the web package, hands every
+ * message to [onMessage] with its sender, and [send]s to the page as an `__inlaid` event. Attach it before loading the page. The protocol on
  * top (ids, `$` methods, the ready queue) is the host's.
  */
+/** Where a message came from: its frame's origin, and whether that frame is the main one. */
+data class InlaidSender(val origin: String, val isMainFrame: Boolean)
+
 class InlaidBridge(
   private val webView: WebView,
   private val origin: String = InlaidRequestInterceptor.ORIGIN,
-  private val onMessage: (String) -> Unit,
+  private val onMessage: (text: String, sender: InlaidSender) -> Unit,
 ) {
   init {
     check(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -23,7 +26,8 @@ class InlaidBridge(
     }
     WebViewCompat.addWebMessageListener(webView, TRANSPORT, setOf(origin)) { _, message, sourceOrigin, isMainFrame, _ ->
       val text = message.data
-      if (isMainFrame && sourceOrigin.toString() == origin && text != null) onMessage(text)
+      // The host checks the sender, so it can answer FORBIDDEN in the order spec/RPC.md gives.
+      if (text != null) onMessage(text, InlaidSender(sourceOrigin.toString(), isMainFrame))
     }
   }
 
@@ -47,7 +51,7 @@ class InlaidBridge(
     return "${uri.scheme}://${uri.host}$port"
   }
 
-  // Internal to the protocol: only @axonpack/inlaid-web uses them.
+  // Internal to the protocol: only the web package uses them.
   private companion object {
     const val TRANSPORT = "__inlaidTransport"
     const val EVENT = "__inlaid"
