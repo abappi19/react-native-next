@@ -1,0 +1,59 @@
+# Runs on an iOS simulator or Android emulator with the example installed, after example/web is built
+# and bundled (see the package README): `maestro test example/e2e/bridge-and-routing.yaml`
+appId: dev.axonpack.inlayer.flutterexample
+---
+- launchApp:
+    clearState: true
+
+# The page asks the app where it runs (platform.inlayer.ts), then asks a question the app answers.
+- assertVisible: "Running on: (android|ios)"
+- tapOn: "Ask native"
+- assertVisible: "Do you like it?"
+- tapOn: "Yes"
+- assertVisible: "Ask native \\(answer: yes\\)"
+- tapOn: "Track"
+- assertVisible: "Tracked: tapped"
+
+# The app calls the page and sends it a $ method.
+- tapOn: "Cart"
+- assertVisible: "Cart: 3"
+- tapOn: "Banner"
+- assertVisible: "Hello from Dart"
+
+# Client-side navigation into dynamic routes needs the _next chunks; Back walks the web history.
+- tapOn: "Item 123"
+- assertVisible: "/items/123"
+- tapOn: "Next item"
+- assertVisible: "/items/124"
+# A full reload on a dynamic sub-path resolves it again.
+- tapOn: "Reload page"
+- assertVisible: "/items/124"
+- tapOn: "Back"
+- assertVisible: "/items/123"
+- tapOn: "Back"
+- assertVisible: "Home"
+- tapOn: "Docs: getting/started"
+- assertVisible: '.*"slug":\["getting","started"\].*'
+- tapOn: "Back"
+- tapOn: "Shop"
+- assertVisible: "/shop"
+- tapOn: "Back"
+- tapOn: "Pages Router: legacy 7"
+- assertVisible: "Legacy 7"
+- tapOn: "Back"
+
+# Android's back button walks the web history too.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Item 123"
+      - assertVisible: "/items/123"
+      - back
+      - assertVisible: "Home"
+
+# A path a native rule claims opens the native screen instead of loading.
+- tapOn: "Native screen"
+- assertVisible: "Native screen for /native-only/scanner"
+- tapOn: "Close"
+- assertVisible: "Home"
