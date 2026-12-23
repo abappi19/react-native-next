@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -10,8 +8,22 @@ import 'rpc.dart';
 
 /// The origin the bundled web app is served from: `inlayer://localhost` on iOS,
 /// `https://inlayer.localhost` on Android.
-String bundleOrigin() =>
-    Platform.isIOS ? 'inlayer://localhost' : 'https://inlayer.localhost';
+String bundleOrigin() => defaultTargetPlatform == TargetPlatform.iOS
+    ? 'inlayer://localhost'
+    : 'https://inlayer.localhost';
+
+/// What a page may do with the camera and microphone on Android (`getUserMedia`). Only the app's
+/// origin is ever granted, and only camera and microphone.
+enum InlayerMediaPolicy {
+  /// Every request is refused.
+  deny,
+
+  /// Missing `CAMERA` or `RECORD_AUDIO` permissions are requested, then granted if the user allows.
+  prompt,
+
+  /// Granted when the app already holds the permission, with no prompt.
+  grant,
+}
 
 /// Drives an [InlayerView] from outside: call the page, go back, reload.
 class InlayerController {
@@ -50,6 +62,7 @@ class InlayerView extends StatefulWidget {
     this.onBridgeCall,
     this.onWebError,
     this.devServerUrl,
+    this.media = InlayerMediaPolicy.prompt,
   });
 
   /// Path to open, for example `/items/123`. Changing it later navigates the page in place.
@@ -75,6 +88,10 @@ class InlayerView extends StatefulWidget {
   /// In debug builds, load this dev server (for example `http://10.0.2.2:3000`) instead of the
   /// bundle. Ignored in release builds.
   final String? devServerUrl;
+
+  /// What the page may do with the camera and microphone on Android. iOS has no `getUserMedia` on
+  /// the app origin, so it ignores this.
+  final InlayerMediaPolicy media;
 
   @override
   State<InlayerView> createState() => _InlayerViewState();
@@ -123,6 +140,9 @@ class _InlayerViewState extends State<InlayerView> {
       ..onCall = widget.onBridgeCall
       ..onWebError = widget.onWebError;
     if (old.path != widget.path) _rpc.call(r'$inlayer:navigate', [widget.path]);
+    if (old.media != widget.media) {
+      _channel?.invokeMethod<void>('media', widget.media.name);
+    }
   }
 
   @override
@@ -166,9 +186,9 @@ class _InlayerViewState extends State<InlayerView> {
 
   @override
   Widget build(BuildContext context) {
-    final params = {'origin': _origin};
+    final params = {'origin': _origin, 'media': widget.media.name};
     const codec = StandardMessageCodec();
-    if (Platform.isIOS) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
       // The iOS swipe-back gesture walks the web history natively.
       return UiKitView(
         viewType: 'inlayer/view',
