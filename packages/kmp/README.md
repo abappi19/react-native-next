@@ -30,7 +30,7 @@ On Android the library adds the `INTERNET` permission to your manifest. The web 
 
 ## Bundling the web build
 
-Build the web app with the web package's `build` command first. It writes the export, with `_inlayer/routes.json` inside it, to the web app's `out/` folder. Then copy that folder into the app as `inlayer-www`. While copying, `x.inlayer.html` replaces `x.html`, and no `.inlayer.html` file ships (`spec/WEB-BUILD.md`).
+Build the web app with `inlayer build` from `@inlayer/web` first. It writes the export, with `_inlayer/routes.json` inside it, to the web app's `out/` folder. Then copy that folder into the app as `inlayer-www`. While copying, `x.inlayer.html` replaces `x.html`, and no `.inlayer.html` file ships (`spec/WEB-BUILD.md`).
 
 On Android, in the app module's `build.gradle.kts`:
 
@@ -88,11 +88,12 @@ fun WebScreen() {
 ```
 
 - Android back walks the page's history while there is any, and the iOS swipe-back gesture is on.
+- On iOS the page is visible to VoiceOver and to UI test tools.
 - `state.navigate("/items/7")` moves the page with the web app's own router. `state.goBack()` goes back in the page's history and returns false when there's nothing to go back to.
 
 ## The bridge
 
-The page uses the web package to call the app and to answer the app's calls. Kotlin and the page agree on method names and on JSON-shaped arguments and results. Kotlin converts them with kotlinx.serialization, so use `@Serializable` classes for anything that isn't a primitive, list or map.
+The page uses `@inlayer/web` to call the app and to answer the app's calls. Kotlin and the page agree on method names and on JSON-shaped arguments and results. Kotlin converts them with kotlinx.serialization, so use `@Serializable` classes for anything that isn't a primitive, list or map.
 
 A method whose name starts with `$` is fire-and-forget: nobody waits for it, and it never gets an answer. Every other method returns one value or one error.
 
@@ -182,11 +183,14 @@ On Android the package also exposes the shared native core it's built on: `Inlay
 
 ## Example
 
-`example/` is a Compose Multiplatform app (Android and iOS) that shows the repository's shared example web app. Build the web app first, then:
+`example/` is a Compose Multiplatform app (Android and iOS) that shows the repository's shared example web app, `example/web`, and implements both sides of its contract (`example/web/bridge.ts`). From the repository root:
 
 ```sh
-./gradlew -p example :androidApp:installDebug   # Android
-open example/iosApp/iosApp.xcodeproj            # iOS, then run in Xcode
+bun install && cd example/web && bun run build && cd -   # writes example/web/out
+cd packages/kmp
+./gradlew -p example :androidApp:installDebug            # Android
+open example/iosApp/iosApp.xcodeproj                     # iOS, then run in Xcode
+maestro test example/e2e/bridge-and-routing.yaml         # the end-to-end flow, on either
 ```
 
 ## Development

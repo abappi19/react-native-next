@@ -13,4 +13,6 @@ The tests are in `inlayer/src/commonTest` and run on the Android host and the iO
 ./check.sh   # format, ABI, both test runs, and the example's Android build
 ```
 
-Checked on the emulator and the simulator with a test page: the page loads from the app origin, the transport is there, a call returns its value, an unknown method gets `UNKNOWN_METHOD`, a frame inside the page gets `FORBIDDEN` (Android), a dynamic path loads through the fallback, Android back returns to the previous page, and a native route rule opens the native screen.
+`example/e2e/bridge-and-routing.yaml` (Maestro) runs the example against the shared `example/web` export on an iOS simulator or an Android emulator. It checks every method in the example's contract in both directions (`getPlatform`, `confirm`, `$track`, `cartCount`, `$showBanner`), client-side navigation into dynamic App Router routes and the Pages Router (which loads the `_next/static` chunks), going back with the app's Back button and Android's back button, and a native route rule.
+
+Checked by hand on the emulator with a test page: a frame inside the page gets `FORBIDDEN`. Simulated edge swipes don't start WebKit's swipe-back gesture, so the iOS swipe-back needs a check by hand.
