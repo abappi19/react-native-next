@@ -1,0 +1,164 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <inlayer-kmp:inlayer>
+final enum class dev.axonpack.inlayer/RouteTarget : kotlin/Enum<dev.axonpack.inlayer/RouteTarget> { // dev.axonpack.inlayer/RouteTarget|null[0]
+    enum entry External // dev.axonpack.inlayer/RouteTarget.External|null[0]
+    enum entry Native // dev.axonpack.inlayer/RouteTarget.Native|null[0]
+    enum entry Web // dev.axonpack.inlayer/RouteTarget.Web|null[0]
+
+    final val entries // dev.axonpack.inlayer/RouteTarget.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.axonpack.inlayer/RouteTarget> // dev.axonpack.inlayer/RouteTarget.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): dev.axonpack.inlayer/RouteTarget // dev.axonpack.inlayer/RouteTarget.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<dev.axonpack.inlayer/RouteTarget> // dev.axonpack.inlayer/RouteTarget.values|values#static(){}[0]
+}
+
+final class dev.axonpack.inlayer/Args { // dev.axonpack.inlayer/Args|null[0]
+    constructor <init>(kotlinx.serialization.json/JsonArray) // dev.axonpack.inlayer/Args.<init>|<init>(kotlinx.serialization.json.JsonArray){}[0]
+
+    final val json // dev.axonpack.inlayer/Args.json|{}json[0]
+        final fun <get-json>(): kotlinx.serialization.json/JsonArray // dev.axonpack.inlayer/Args.json.<get-json>|<get-json>(){}[0]
+
+    final inline fun <#A1: reified kotlin/Any?> arg(kotlin/Int): #A1 // dev.axonpack.inlayer/Args.arg|arg(kotlin.Int){0§<kotlin.Any?>}[0]
+}
+
+final class dev.axonpack.inlayer/Bridge { // dev.axonpack.inlayer/Bridge|null[0]
+    constructor <init>(kotlin.time/Duration = ...) // dev.axonpack.inlayer/Bridge.<init>|<init>(kotlin.time.Duration){}[0]
+
+    final val timeout // dev.axonpack.inlayer/Bridge.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // dev.axonpack.inlayer/Bridge.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final var onWebError // dev.axonpack.inlayer/Bridge.onWebError|{}onWebError[0]
+        final fun <get-onWebError>(): kotlin/Function2<kotlin/String, kotlin/String?, kotlin/Unit>? // dev.axonpack.inlayer/Bridge.onWebError.<get-onWebError>|<get-onWebError>(){}[0]
+        final fun <set-onWebError>(kotlin/Function2<kotlin/String, kotlin/String?, kotlin/Unit>?) // dev.axonpack.inlayer/Bridge.onWebError.<set-onWebError>|<set-onWebError>(kotlin.Function2<kotlin.String,kotlin.String?,kotlin.Unit>?){}[0]
+
+    final fun handleJson(kotlin/String, kotlin.coroutines/SuspendFunction1<kotlinx.serialization.json/JsonArray, kotlinx.serialization.json/JsonElement?>) // dev.axonpack.inlayer/Bridge.handleJson|handleJson(kotlin.String;kotlin.coroutines.SuspendFunction1<kotlinx.serialization.json.JsonArray,kotlinx.serialization.json.JsonElement?>){}[0]
+    final fun send(kotlin/String) // dev.axonpack.inlayer/Bridge.send|send(kotlin.String){}[0]
+    final fun sendJson(kotlin/String, kotlin.collections/List<kotlinx.serialization.json/JsonElement> = ...) // dev.axonpack.inlayer/Bridge.sendJson|sendJson(kotlin.String;kotlin.collections.List<kotlinx.serialization.json.JsonElement>){}[0]
+    final inline fun <#A1: reified kotlin/Any?> handle(kotlin/String, noinline kotlin.coroutines/SuspendFunction1<dev.axonpack.inlayer/Args, #A1>) // dev.axonpack.inlayer/Bridge.handle|handle(kotlin.String;kotlin.coroutines.SuspendFunction1<dev.axonpack.inlayer.Args,0:0>){0§<kotlin.Any?>}[0]
+    final inline fun <#A1: reified kotlin/Any?> send(kotlin/String, #A1) // dev.axonpack.inlayer/Bridge.send|send(kotlin.String;0:0){0§<kotlin.Any?>}[0]
+    final suspend fun callJson(kotlin/String, kotlin.collections/List<kotlinx.serialization.json/JsonElement> = ...): kotlinx.serialization.json/JsonElement? // dev.axonpack.inlayer/Bridge.callJson|callJson(kotlin.String;kotlin.collections.List<kotlinx.serialization.json.JsonElement>){}[0]
+    final suspend inline fun <#A1: reified kotlin/Any?, #B1: reified kotlin/Any?, #C1: reified kotlin/Any?> call(kotlin/String, #A1, #B1): #C1 // dev.axonpack.inlayer/Bridge.call|call(kotlin.String;0:0;0:1){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>}[0]
+    final suspend inline fun <#A1: reified kotlin/Any?, #B1: reified kotlin/Any?> call(kotlin/String, #A1): #B1 // dev.axonpack.inlayer/Bridge.call|call(kotlin.String;0:0){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    final suspend inline fun <#A1: reified kotlin/Any?> call(kotlin/String): #A1 // dev.axonpack.inlayer/Bridge.call|call(kotlin.String){0§<kotlin.Any?>}[0]
+}
+
+final class dev.axonpack.inlayer/BridgeException : kotlin/Exception { // dev.axonpack.inlayer/BridgeException|null[0]
+    constructor <init>(kotlin/String, kotlin/String) // dev.axonpack.inlayer/BridgeException.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+    final val code // dev.axonpack.inlayer/BridgeException.code|{}code[0]
+        final fun <get-code>(): kotlin/String // dev.axonpack.inlayer/BridgeException.code.<get-code>|<get-code>(){}[0]
+}
+
+final class dev.axonpack.inlayer/InlayerState { // dev.axonpack.inlayer/InlayerState|null[0]
+    final val initialPath // dev.axonpack.inlayer/InlayerState.initialPath|{}initialPath[0]
+        final fun <get-initialPath>(): kotlin/String // dev.axonpack.inlayer/InlayerState.initialPath.<get-initialPath>|<get-initialPath>(){}[0]
+
+    final fun goBack(): kotlin/Boolean // dev.axonpack.inlayer/InlayerState.goBack|goBack(){}[0]
+    final fun navigate(kotlin/String) // dev.axonpack.inlayer/InlayerState.navigate|navigate(kotlin.String){}[0]
+}
+
+final class dev.axonpack.inlayer/Resolution { // dev.axonpack.inlayer/Resolution|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, kotlin/String? = ...) // dev.axonpack.inlayer/Resolution.<init>|<init>(kotlin.String;kotlin.Int;kotlin.String?){}[0]
+
+    final val file // dev.axonpack.inlayer/Resolution.file|{}file[0]
+        final fun <get-file>(): kotlin/String // dev.axonpack.inlayer/Resolution.file.<get-file>|<get-file>(){}[0]
+    final val status // dev.axonpack.inlayer/Resolution.status|{}status[0]
+        final fun <get-status>(): kotlin/Int // dev.axonpack.inlayer/Resolution.status.<get-status>|<get-status>(){}[0]
+    final val value // dev.axonpack.inlayer/Resolution.value|{}value[0]
+        final fun <get-value>(): kotlin/String? // dev.axonpack.inlayer/Resolution.value.<get-value>|<get-value>(){}[0]
+
+    final fun component1(): kotlin/String // dev.axonpack.inlayer/Resolution.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // dev.axonpack.inlayer/Resolution.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // dev.axonpack.inlayer/Resolution.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/String? = ...): dev.axonpack.inlayer/Resolution // dev.axonpack.inlayer/Resolution.copy|copy(kotlin.String;kotlin.Int;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.axonpack.inlayer/Resolution.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.axonpack.inlayer/Resolution.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.axonpack.inlayer/Resolution.toString|toString(){}[0]
+}
+
+final class dev.axonpack.inlayer/RouteRule { // dev.axonpack.inlayer/RouteRule|null[0]
+    constructor <init>(kotlin.text/Regex, dev.axonpack.inlayer/RouteTarget) // dev.axonpack.inlayer/RouteRule.<init>|<init>(kotlin.text.Regex;dev.axonpack.inlayer.RouteTarget){}[0]
+
+    final val match // dev.axonpack.inlayer/RouteRule.match|{}match[0]
+        final fun <get-match>(): kotlin.text/Regex // dev.axonpack.inlayer/RouteRule.match.<get-match>|<get-match>(){}[0]
+    final val target // dev.axonpack.inlayer/RouteRule.target|{}target[0]
+        final fun <get-target>(): dev.axonpack.inlayer/RouteTarget // dev.axonpack.inlayer/RouteRule.target.<get-target>|<get-target>(){}[0]
+}
+
+final class dev.axonpack.inlayer/RouteTable { // dev.axonpack.inlayer/RouteTable|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin.collections/List<dev.axonpack.inlayer/RouteTable.Route>, kotlin/String? = ...) // dev.axonpack.inlayer/RouteTable.<init>|<init>(kotlin.String;kotlin.String;kotlin.collections.List<dev.axonpack.inlayer.RouteTable.Route>;kotlin.String?){}[0]
+
+    final val csp // dev.axonpack.inlayer/RouteTable.csp|{}csp[0]
+        final fun <get-csp>(): kotlin/String // dev.axonpack.inlayer/RouteTable.csp.<get-csp>|<get-csp>(){}[0]
+    final val fallback // dev.axonpack.inlayer/RouteTable.fallback|{}fallback[0]
+        final fun <get-fallback>(): kotlin/String? // dev.axonpack.inlayer/RouteTable.fallback.<get-fallback>|<get-fallback>(){}[0]
+    final val placeholder // dev.axonpack.inlayer/RouteTable.placeholder|{}placeholder[0]
+        final fun <get-placeholder>(): kotlin/String // dev.axonpack.inlayer/RouteTable.placeholder.<get-placeholder>|<get-placeholder>(){}[0]
+    final val routes // dev.axonpack.inlayer/RouteTable.routes|{}routes[0]
+        final fun <get-routes>(): kotlin.collections/List<dev.axonpack.inlayer/RouteTable.Route> // dev.axonpack.inlayer/RouteTable.routes.<get-routes>|<get-routes>(){}[0]
+
+    final fun component1(): kotlin/String // dev.axonpack.inlayer/RouteTable.component1|component1(){}[0]
+    final fun component2(): kotlin/String // dev.axonpack.inlayer/RouteTable.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<dev.axonpack.inlayer/RouteTable.Route> // dev.axonpack.inlayer/RouteTable.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // dev.axonpack.inlayer/RouteTable.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<dev.axonpack.inlayer/RouteTable.Route> = ..., kotlin/String? = ...): dev.axonpack.inlayer/RouteTable // dev.axonpack.inlayer/RouteTable.copy|copy(kotlin.String;kotlin.String;kotlin.collections.List<dev.axonpack.inlayer.RouteTable.Route>;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.axonpack.inlayer/RouteTable.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.axonpack.inlayer/RouteTable.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.axonpack.inlayer/RouteTable.toString|toString(){}[0]
+
+    final class Route { // dev.axonpack.inlayer/RouteTable.Route|null[0]
+        constructor <init>(kotlin.text/Regex, kotlin/String, kotlin/String?, kotlin/Boolean) // dev.axonpack.inlayer/RouteTable.Route.<init>|<init>(kotlin.text.Regex;kotlin.String;kotlin.String?;kotlin.Boolean){}[0]
+
+        final val emptyFile // dev.axonpack.inlayer/RouteTable.Route.emptyFile|{}emptyFile[0]
+            final fun <get-emptyFile>(): kotlin/String? // dev.axonpack.inlayer/RouteTable.Route.emptyFile.<get-emptyFile>|<get-emptyFile>(){}[0]
+        final val file // dev.axonpack.inlayer/RouteTable.Route.file|{}file[0]
+            final fun <get-file>(): kotlin/String // dev.axonpack.inlayer/RouteTable.Route.file.<get-file>|<get-file>(){}[0]
+        final val regex // dev.axonpack.inlayer/RouteTable.Route.regex|{}regex[0]
+            final fun <get-regex>(): kotlin.text/Regex // dev.axonpack.inlayer/RouteTable.Route.regex.<get-regex>|<get-regex>(){}[0]
+        final val substitute // dev.axonpack.inlayer/RouteTable.Route.substitute|{}substitute[0]
+            final fun <get-substitute>(): kotlin/Boolean // dev.axonpack.inlayer/RouteTable.Route.substitute.<get-substitute>|<get-substitute>(){}[0]
+
+        final fun component1(): kotlin.text/Regex // dev.axonpack.inlayer/RouteTable.Route.component1|component1(){}[0]
+        final fun component2(): kotlin/String // dev.axonpack.inlayer/RouteTable.Route.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // dev.axonpack.inlayer/RouteTable.Route.component3|component3(){}[0]
+        final fun component4(): kotlin/Boolean // dev.axonpack.inlayer/RouteTable.Route.component4|component4(){}[0]
+        final fun copy(kotlin.text/Regex = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/Boolean = ...): dev.axonpack.inlayer/RouteTable.Route // dev.axonpack.inlayer/RouteTable.Route.copy|copy(kotlin.text.Regex;kotlin.String;kotlin.String?;kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.axonpack.inlayer/RouteTable.Route.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.axonpack.inlayer/RouteTable.Route.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.axonpack.inlayer/RouteTable.Route.toString|toString(){}[0]
+    }
+}
+
+final object dev.axonpack.inlayer/RouteResolver { // dev.axonpack.inlayer/RouteResolver|null[0]
+    final fun resolve(kotlin/String, dev.axonpack.inlayer/RouteTable, kotlin/Function1<kotlin/String, kotlin/Boolean>): dev.axonpack.inlayer/Resolution // dev.axonpack.inlayer/RouteResolver.resolve|resolve(kotlin.String;dev.axonpack.inlayer.RouteTable;kotlin.Function1<kotlin.String,kotlin.Boolean>){}[0]
+}
+
+final val dev.axonpack.inlayer/dev_axonpack_inlayer_Args$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_Args$stableprop|#static{}dev_axonpack_inlayer_Args$stableprop[0]
+final val dev.axonpack.inlayer/dev_axonpack_inlayer_Bridge$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_Bridge$stableprop|#static{}dev_axonpack_inlayer_Bridge$stableprop[0]
+final val dev.axonpack.inlayer/dev_axonpack_inlayer_BridgeException$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_BridgeException$stableprop|#static{}dev_axonpack_inlayer_BridgeException$stableprop[0]
+final val dev.axonpack.inlayer/dev_axonpack_inlayer_InlayerState$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_InlayerState$stableprop|#static{}dev_axonpack_inlayer_InlayerState$stableprop[0]
+final val dev.axonpack.inlayer/dev_axonpack_inlayer_Resolution$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_Resolution$stableprop|#static{}dev_axonpack_inlayer_Resolution$stableprop[0]
+final val dev.axonpack.inlayer/dev_axonpack_inlayer_RouteResolver$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteResolver$stableprop|#static{}dev_axonpack_inlayer_RouteResolver$stableprop[0]
+final val dev.axonpack.inlayer/dev_axonpack_inlayer_RouteRule$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteRule$stableprop|#static{}dev_axonpack_inlayer_RouteRule$stableprop[0]
+final val dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable$stableprop|#static{}dev_axonpack_inlayer_RouteTable$stableprop[0]
+final val dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable_Route$stableprop // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable_Route$stableprop|#static{}dev_axonpack_inlayer_RouteTable_Route$stableprop[0]
+
+final fun dev.axonpack.inlayer/InlayerView(dev.axonpack.inlayer/InlayerState, dev.axonpack.inlayer/Bridge, androidx.compose.ui/Modifier?, kotlin.collections/List<dev.axonpack.inlayer/RouteRule>?, kotlin/Function1<kotlin/String, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // dev.axonpack.inlayer/InlayerView|InlayerView(dev.axonpack.inlayer.InlayerState;dev.axonpack.inlayer.Bridge;androidx.compose.ui.Modifier?;kotlin.collections.List<dev.axonpack.inlayer.RouteRule>?;kotlin.Function1<kotlin.String,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun dev.axonpack.inlayer/dev_axonpack_inlayer_Args$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_Args$stableprop_getter|dev_axonpack_inlayer_Args$stableprop_getter(){}[0]
+final fun dev.axonpack.inlayer/dev_axonpack_inlayer_Bridge$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_Bridge$stableprop_getter|dev_axonpack_inlayer_Bridge$stableprop_getter(){}[0]
+final fun dev.axonpack.inlayer/dev_axonpack_inlayer_BridgeException$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_BridgeException$stableprop_getter|dev_axonpack_inlayer_BridgeException$stableprop_getter(){}[0]
+final fun dev.axonpack.inlayer/dev_axonpack_inlayer_InlayerState$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_InlayerState$stableprop_getter|dev_axonpack_inlayer_InlayerState$stableprop_getter(){}[0]
+final fun dev.axonpack.inlayer/dev_axonpack_inlayer_Resolution$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_Resolution$stableprop_getter|dev_axonpack_inlayer_Resolution$stableprop_getter(){}[0]
+final fun dev.axonpack.inlayer/dev_axonpack_inlayer_RouteResolver$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteResolver$stableprop_getter|dev_axonpack_inlayer_RouteResolver$stableprop_getter(){}[0]
+final fun dev.axonpack.inlayer/dev_axonpack_inlayer_RouteRule$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteRule$stableprop_getter|dev_axonpack_inlayer_RouteRule$stableprop_getter(){}[0]
+final fun dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable$stableprop_getter|dev_axonpack_inlayer_RouteTable$stableprop_getter(){}[0]
+final fun dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable_Route$stableprop_getter(): kotlin/Int // dev.axonpack.inlayer/dev_axonpack_inlayer_RouteTable_Route$stableprop_getter|dev_axonpack_inlayer_RouteTable_Route$stableprop_getter(){}[0]
+final fun dev.axonpack.inlayer/rememberInlayerState(kotlin/String?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): dev.axonpack.inlayer/InlayerState // dev.axonpack.inlayer/rememberInlayerState|rememberInlayerState(kotlin.String?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final inline fun <#A: reified kotlin/Any?> dev.axonpack.inlayer/decodeValue(kotlinx.serialization.json/JsonElement?): #A // dev.axonpack.inlayer/decodeValue|decodeValue(kotlinx.serialization.json.JsonElement?){0§<kotlin.Any?>}[0]
+final inline fun <#A: reified kotlin/Any?> dev.axonpack.inlayer/encode(#A): kotlinx.serialization.json/JsonElement? // dev.axonpack.inlayer/encode|encode(0:0){0§<kotlin.Any?>}[0]
