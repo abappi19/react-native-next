@@ -27,7 +27,7 @@ android {
         versionName = "1.0"
     }
     sourceSets.getByName("main").assets.directories += "build/inlayer"
-    // AGP drops asset folders starting with "_" by default, which would drop inlayer-www/_inlayer.
+    // AGP drops asset folders starting with "_" by default: _inlayer (the route table) and Next's _next.
     androidResources { ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~" }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
