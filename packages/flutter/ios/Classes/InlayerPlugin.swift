@@ -2,11 +2,11 @@ import Flutter
 import UIKit
 import WebKit
 
-/// Registers the `inlaid/view` platform view, which serves the app's `inlaid-www` Flutter assets.
-public final class InlaidPlugin: NSObject, FlutterPlugin {
+/// Registers the `inlayer/view` platform view, which serves the app's `inlayer-www` Flutter assets.
+public final class InlayerPlugin: NSObject, FlutterPlugin {
   public static func register(with registrar: FlutterPluginRegistrar) {
-    let root = Bundle.main.bundleURL.appendingPathComponent(registrar.lookupKey(forAsset: InlaidFiles.webDir))
-    registrar.register(ViewFactory(messenger: registrar.messenger(), files: .directory(root)), withId: "inlaid/view")
+    let root = Bundle.main.bundleURL.appendingPathComponent(registrar.lookupKey(forAsset: "inlayer-www"))
+    registrar.register(ViewFactory(messenger: registrar.messenger(), files: .directory(root)), withId: "inlayer/view")
   }
 
   private final class ViewFactory: NSObject, FlutterPlatformViewFactory {
@@ -21,14 +21,14 @@ public final class InlaidPlugin: NSObject, FlutterPlugin {
     func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol { FlutterStandardMessageCodec.sharedInstance() }
 
     func create(withFrame frame: CGRect, viewIdentifier id: Int64, arguments args: Any?) -> FlutterPlatformView {
-      InlaidPlatformView(frame: frame, id: id, args: args as? [String: Any] ?? [:], messenger: messenger, files: files)
+      InlayerPlatformView(frame: frame, id: id, args: args as? [String: Any] ?? [:], messenger: messenger, files: files)
     }
   }
 }
 
 /// A `WKWebView` that serves the export through the core's scheme handler and carries the bridge
 /// transport. The protocol itself runs in Dart.
-final class InlaidPlatformView: NSObject, FlutterPlatformView, WKNavigationDelegate {
+final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDelegate {
   private let webView: WKWebView
   private let channel: FlutterMethodChannel
   private var bridge: InlaidBridge?
@@ -40,7 +40,7 @@ final class InlaidPlatformView: NSObject, FlutterPlatformView, WKNavigationDeleg
     InlaidSchemeHandler(files: files).install(on: configuration)
     webView = WKWebView(frame: frame, configuration: configuration)
     webView.allowsBackForwardNavigationGestures = true
-    channel = FlutterMethodChannel(name: "inlaid/view_\(id)", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "inlayer/view_\(id)", binaryMessenger: messenger)
     super.init()
 
     let origin = args["origin"] as? String ?? InlaidSchemeHandler.origin

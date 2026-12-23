@@ -8,20 +8,20 @@ import 'contract.dart';
 import 'route_rule.dart';
 import 'rpc.dart';
 
-/// The origin the bundled web app is served from: `inlaid://localhost` on iOS,
-/// `https://inlaid.localhost` on Android.
-String bundleOrigin() => Platform.isIOS ? 'inlaid://localhost' : 'https://inlaid.localhost';
+/// The origin the bundled web app is served from: `inlayer://localhost` on iOS,
+/// `https://inlayer.localhost` on Android.
+String bundleOrigin() => Platform.isIOS ? 'inlayer://localhost' : 'https://inlayer.localhost';
 
-/// Drives an [InlaidView] from outside: call the page, go back, reload.
-class InlaidController {
-  _InlaidViewState? _state;
+/// Drives an [InlayerView] from outside: call the page, go back, reload.
+class InlayerController {
+  _InlayerViewState? _state;
 
   /// Calls [method] on the page and completes with its result. A `$` method is fire-and-forget and
   /// completes with null at once. Calls wait for the page to load, and time out after 30 seconds.
   Future<Object?> call(String method, [List<Object?> args = const []]) {
     final state = _state;
     if (state == null) {
-      return Future.error(const InlaidBridgeError('UNAVAILABLE', 'No InlaidView uses this controller'));
+      return Future.error(const InlayerBridgeError('UNAVAILABLE', 'No InlayerView uses this controller'));
     }
     return state._rpc.call(method, args);
   }
@@ -32,9 +32,9 @@ class InlaidController {
   Future<void> reload() async => _state?._channel?.invokeMethod<void>('reload');
 }
 
-/// Shows the web app bundled in `inlaid-www` (or a dev server) and connects it to native code.
-class InlaidView extends StatefulWidget {
-  const InlaidView({
+/// Shows the web app bundled in `inlayer-www` (or a dev server) and connects it to native code.
+class InlayerView extends StatefulWidget {
+  const InlayerView({
     super.key,
     this.path = '/',
     this.handlers = const {},
@@ -50,35 +50,35 @@ class InlaidView extends StatefulWidget {
   final String path;
 
   /// Functions the page can call. Names starting with `$` are fire-and-forget.
-  final Map<String, InlaidHandler> handlers;
+  final Map<String, InlayerHandler> handlers;
 
   /// Rules for paths the web app doesn't own. Off-origin URLs default to `external`.
-  final List<InlaidRoute> routes;
+  final List<InlayerRoute> routes;
 
-  final InlaidController? controller;
+  final InlayerController? controller;
 
   /// Called for a navigation a `native` rule matched.
   final void Function(String path)? onNativeRoute;
 
   /// Called after each call from the page, for logs and metrics.
-  final void Function(InlaidBridgeCall call)? onBridgeCall;
+  final void Function(InlayerBridgeCall call)? onBridgeCall;
 
   /// Called with errors the page didn't catch.
-  final void Function(InlaidWebError error)? onWebError;
+  final void Function(InlayerWebError error)? onWebError;
 
   /// In debug builds, load this dev server (for example `http://10.0.2.2:3000`) instead of the
   /// bundle. Ignored in release builds.
   final String? devServerUrl;
 
   @override
-  State<InlaidView> createState() => _InlaidViewState();
+  State<InlayerView> createState() => _InlayerViewState();
 }
 
-class _InlaidViewState extends State<InlaidView> {
+class _InlayerViewState extends State<InlayerView> {
   late final String _origin = kDebugMode && widget.devServerUrl != null
       ? Uri.parse(widget.devServerUrl!).origin
       : bundleOrigin();
-  late final InlaidRpc _rpc = InlaidRpc(
+  late final InlayerRpc _rpc = InlayerRpc(
     origin: _origin,
     send: (text) => _channel?.invokeMethod<void>('send', text),
     handlers: widget.handlers,
@@ -98,7 +98,7 @@ class _InlaidViewState extends State<InlaidView> {
   Future<void> _checkContract() async {
     final String json;
     try {
-      json = await rootBundle.loadString('inlaid-www/_inlaid/contract.json');
+      json = await rootBundle.loadString('inlayer-www/_inlayer/contract.json');
     } catch (_) {
       return; // The app has no contract.
     }
@@ -106,7 +106,7 @@ class _InlaidViewState extends State<InlaidView> {
   }
 
   @override
-  void didUpdateWidget(InlaidView old) {
+  void didUpdateWidget(InlayerView old) {
     super.didUpdateWidget(old);
     if (old.controller != widget.controller) {
       old.controller?._state = null;
@@ -116,7 +116,7 @@ class _InlaidViewState extends State<InlaidView> {
       ..handlers = widget.handlers
       ..onCall = widget.onBridgeCall
       ..onWebError = widget.onWebError;
-    if (old.path != widget.path) _rpc.call(r'$inlaid:navigate', [widget.path]);
+    if (old.path != widget.path) _rpc.call(r'$inlayer:navigate', [widget.path]);
   }
 
   @override
@@ -127,7 +127,7 @@ class _InlaidViewState extends State<InlaidView> {
   }
 
   void _created(int id) {
-    _channel = MethodChannel('inlaid/view_$id')..setMethodCallHandler(_onNative);
+    _channel = MethodChannel('inlayer/view_$id')..setMethodCallHandler(_onNative);
   }
 
   Future<Object?> _onNative(MethodCall call) async {
@@ -141,7 +141,7 @@ class _InlaidViewState extends State<InlaidView> {
         if (mounted) setState(() => _canGoBack = call.arguments as bool);
       case 'decide':
         final (target, path) = routeTarget(call.arguments as String, _origin, widget.routes);
-        if (target == InlaidTarget.native) widget.onNativeRoute?.call(path);
+        if (target == InlayerTarget.native) widget.onNativeRoute?.call(path);
         return target.name;
     }
     return null;
@@ -154,7 +154,7 @@ class _InlaidViewState extends State<InlaidView> {
     if (Platform.isIOS) {
       // The iOS swipe-back gesture walks the web history natively.
       return UiKitView(
-        viewType: 'inlaid/view',
+        viewType: 'inlayer/view',
         creationParams: params,
         creationParamsCodec: codec,
         onPlatformViewCreated: _created,
@@ -166,7 +166,7 @@ class _InlaidViewState extends State<InlaidView> {
         if (!didPop) _channel?.invokeMethod<void>('goBack');
       },
       child: AndroidView(
-        viewType: 'inlaid/view',
+        viewType: 'inlayer/view',
         creationParams: params,
         creationParamsCodec: codec,
         onPlatformViewCreated: _created,

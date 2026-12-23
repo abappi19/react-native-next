@@ -1,4 +1,4 @@
-package dev.axonpack.inlaid.flutter
+package dev.axonpack.inlayer.flutter
 
 import android.content.Context
 import android.content.Intent
@@ -17,19 +17,19 @@ import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
-/** Registers the `inlaid/view` platform view, which serves the app's `inlaid-www` Flutter assets. */
-class InlaidPlugin : FlutterPlugin {
+/** Registers the `inlayer/view` platform view, which serves the app's `inlayer-www` Flutter assets. */
+class InlayerPlugin : FlutterPlugin {
   override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
     val files = InlaidFiles.assets(
       binding.applicationContext.assets,
-      binding.flutterAssets.getAssetFilePathByName(InlaidFiles.WEB_DIR),
+      binding.flutterAssets.getAssetFilePathByName("inlayer-www"),
     )
     val messenger = binding.binaryMessenger
     binding.platformViewRegistry.registerViewFactory(
-      "inlaid/view",
+      "inlayer/view",
       object : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
         override fun create(context: Context, id: Int, args: Any?): PlatformView =
-          InlaidPlatformView(context, id, args as? Map<*, *> ?: emptyMap<String, Any>(), messenger, files)
+          InlayerPlatformView(context, id, args as? Map<*, *> ?: emptyMap<String, Any>(), messenger, files)
       },
     )
   }
@@ -41,7 +41,7 @@ class InlaidPlugin : FlutterPlugin {
  * A `WebView` that serves the export through the core's interceptor and carries the bridge transport.
  * The protocol itself runs in Dart.
  */
-private class InlaidPlatformView(
+private class InlayerPlatformView(
   context: Context,
   id: Int,
   args: Map<*, *>,
@@ -49,7 +49,7 @@ private class InlaidPlatformView(
   files: InlaidFiles,
 ) : PlatformView {
   private val webView = WebView(context)
-  private val channel = MethodChannel(messenger, "inlaid/view_$id")
+  private val channel = MethodChannel(messenger, "inlayer/view_$id")
   private val interceptor = InlaidRequestInterceptor(files)
   private val bridge: InlaidBridge
 

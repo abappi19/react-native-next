@@ -1,22 +1,22 @@
 import 'dart:io';
 
 /// The folder every platform bundles the export in (`spec/ROUTES.md`).
-const webDir = 'inlaid-www';
+const webDir = 'inlayer-www';
 
-const _start = '    # inlaid-www: written by `dart run inlaid:bundle`, do not edit';
-const _end = '    # inlaid-www end';
+const _start = '    # inlayer-www: written by `dart run inlayer:bundle`, do not edit';
+const _end = '    # inlayer-www end';
 
 class BundleException implements Exception {
   const BundleException(this.message);
   final String message;
 }
 
-/// Copies [export] into `inlaid-www/` under [app] and rewrites the `inlaid-www` lines of the app's
-/// pubspec.yaml `assets:`. `x.inlaid.html` replaces `x.html` and doesn't ship (`spec/WEB-BUILD.md`).
+/// Copies [export] into `inlayer-www/` under [app] and rewrites the `inlayer-www` lines of the app's
+/// pubspec.yaml `assets:`. `x.inlayer.html` replaces `x.html` and doesn't ship (`spec/WEB-BUILD.md`).
 /// Returns the asset folders listed.
 List<String> bundle(Directory export, Directory app) {
-  if (!File('${export.path}/_inlaid/routes.json').existsSync()) {
-    throw BundleException('${export.path}/_inlaid/routes.json is missing. Run `inlaid build` first.');
+  if (!File('${export.path}/_inlayer/routes.json').existsSync()) {
+    throw BundleException('${export.path}/_inlayer/routes.json is missing. Run `inlayer build` first.');
   }
   final pubspec = File('${app.path}/pubspec.yaml');
   if (!pubspec.existsSync()) throw BundleException('No pubspec.yaml in ${app.path}');
@@ -26,10 +26,10 @@ List<String> bundle(Directory export, Directory app) {
   final dirs = <String>{};
   for (final file in export.listSync(recursive: true).whereType<File>()) {
     var path = file.path.substring(export.path.length + 1).replaceAll(r'\', '/');
-    if (path.endsWith('.html') && File(file.path.replaceFirst(RegExp(r'\.html$'), '.inlaid.html')).existsSync()) {
+    if (path.endsWith('.html') && File(file.path.replaceFirst(RegExp(r'\.html$'), '.inlayer.html')).existsSync()) {
       continue;
     }
-    path = path.replaceFirst(RegExp(r'\.inlaid\.html$'), '.html');
+    path = path.replaceFirst(RegExp(r'\.inlayer\.html$'), '.html');
     File('${target.path}/$path')
       ..createSync(recursive: true)
       ..writeAsBytesSync(file.readAsBytesSync());
@@ -41,7 +41,7 @@ List<String> bundle(Directory export, Directory app) {
   return listed;
 }
 
-/// Puts [dirs] between the inlaid markers under `flutter: assets:`, adding the markers (and
+/// Puts [dirs] between the inlayer markers under `flutter: assets:`, adding the markers (and
 /// `flutter:` and `assets:`) when they're missing.
 String writeAssets(String pubspec, List<String> dirs) {
   final block = [_start, for (final dir in dirs) '    - $dir', _end].join('\n');

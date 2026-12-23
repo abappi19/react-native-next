@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:inlaid/src/contract.dart';
+import 'package:inlayer/src/contract.dart';
 
 void main() {
   test('warns about missing and extra handlers', () {

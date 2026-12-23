@@ -6,23 +6,23 @@ const protocolVersion = 1;
 
 /// A native function the page can call. [args] are the JSON values the page passed; the result must
 /// be a JSON value too.
-typedef InlaidHandler = FutureOr<Object?> Function(List<Object?> args);
+typedef InlayerHandler = FutureOr<Object?> Function(List<Object?> args);
 
 /// What a call to the page fails with, or what the page got from a failed call. [code] is one of
 /// `UNKNOWN_METHOD`, `FORBIDDEN`, `HANDLER_FAILED`, `VERSION`, `TIMEOUT`, `UNAVAILABLE`.
-class InlaidBridgeError implements Exception {
-  const InlaidBridgeError(this.code, this.message);
+class InlayerBridgeError implements Exception {
+  const InlayerBridgeError(this.code, this.message);
 
   final String code;
   final String message;
 
   @override
-  String toString() => 'InlaidBridgeError($code): $message';
+  String toString() => 'InlayerBridgeError($code): $message';
 }
 
 /// One call from the page, reported after it ran, for logs and metrics.
-class InlaidBridgeCall {
-  const InlaidBridgeCall(this.method, this.time, [this.error]);
+class InlayerBridgeCall {
+  const InlayerBridgeCall(this.method, this.time, [this.error]);
 
   final String method;
   final Duration time;
@@ -32,8 +32,8 @@ class InlaidBridgeCall {
 }
 
 /// An uncaught error or rejection in the page.
-class InlaidWebError {
-  const InlaidWebError(this.message, [this.stack]);
+class InlayerWebError {
+  const InlayerWebError(this.message, [this.stack]);
 
   final String message;
   final String? stack;
@@ -41,8 +41,8 @@ class InlaidWebError {
 
 /// The host side of the bridge protocol: ids, `$` signals, the ready queue, timeouts and the checks
 /// on every message from the page. It moves text only; the platform view carries it.
-class InlaidRpc {
-  InlaidRpc({
+class InlayerRpc {
+  InlayerRpc({
     required this.origin,
     required this.send,
     this.handlers = const {},
@@ -57,9 +57,9 @@ class InlaidRpc {
   /// Sends a message text to the page.
   final void Function(String text) send;
 
-  Map<String, InlaidHandler> handlers;
-  void Function(InlaidBridgeCall call)? onCall;
-  void Function(InlaidWebError error)? onWebError;
+  Map<String, InlayerHandler> handlers;
+  void Function(InlayerBridgeCall call)? onCall;
+  void Function(InlayerWebError error)? onWebError;
   final Duration timeout;
 
   bool _ready = false;
@@ -83,7 +83,7 @@ class InlaidRpc {
     final timer = Timer(timeout, () {
       _queue.removeWhere((entry) => entry.$1 == id);
       _pending.remove(id)?.completeError(
-          InlaidBridgeError('TIMEOUT', 'The page didn\'t answer $method in time'));
+          InlayerBridgeError('TIMEOUT', 'The page didn\'t answer $method in time'));
     });
     _post(id, {'v': protocolVersion, 'id': id, 'method': method, 'args': args});
     return completer.future.whenComplete(timer.cancel);
@@ -133,7 +133,7 @@ class InlaidRpc {
     final started = DateTime.now();
     void reply(Map<String, Object?> result) {
       final error = (result['error'] as Map?)?['code'] as String?;
-      onCall?.call(InlaidBridgeCall(method, DateTime.now().difference(started), error));
+      onCall?.call(InlayerBridgeCall(method, DateTime.now().difference(started), error));
       if (isCall) send(jsonEncode({'v': protocolVersion, 'id': id, ...result}));
     }
 
@@ -146,10 +146,10 @@ class InlaidRpc {
       return fail('VERSION', 'Protocol ${message['v']} isn\'t supported (expected $protocolVersion)');
     }
     if (!allowed) return fail('FORBIDDEN', '$from may not call native methods');
-    if (method == r'$inlaid:error') {
+    if (method == r'$inlayer:error') {
       final error = args.firstOrNull;
       if (error is Map && error['message'] is String) {
-        onWebError?.call(InlaidWebError(error['message'] as String, error['stack'] as String?));
+        onWebError?.call(InlayerWebError(error['message'] as String, error['stack'] as String?));
       }
       return;
     }
@@ -159,7 +159,7 @@ class InlaidRpc {
       final value = await handler(args);
       reply({'ok': true, if (value != null) 'value': value});
     } catch (error) {
-      fail('HANDLER_FAILED', error is InlaidBridgeError ? error.message : '$error');
+      fail('HANDLER_FAILED', error is InlayerBridgeError ? error.message : '$error');
     }
   }
 
@@ -168,7 +168,7 @@ class InlaidRpc {
     if (completer == null) return;
     if (result['ok'] == true) return completer.complete(result['value']);
     final error = result['error'] as Map?;
-    completer.completeError(InlaidBridgeError(
+    completer.completeError(InlayerBridgeError(
         error?['code'] as String? ?? 'HANDLER_FAILED', error?['message'] as String? ?? ''));
   }
 }

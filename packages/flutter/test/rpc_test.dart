@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:inlaid/src/rpc.dart';
+import 'package:inlayer/src/rpc.dart';
 
 void main() {
   final fixture =
@@ -14,7 +14,7 @@ void main() {
       test(c['name'], () async {
         final sent = <Object?>[];
         final calls = <Object?>[];
-        final rpc = InlaidRpc(
+        final rpc = InlayerRpc(
           origin: fixture['origin'] as String,
           send: (text) => sent.add(jsonDecode(text)),
           handlers: {
@@ -24,7 +24,7 @@ void main() {
             },
             'fail': (args) {
               calls.add(['fail', args]);
-              throw const InlaidBridgeError('HANDLER_FAILED', 'boom');
+              throw const InlayerBridgeError('HANDLER_FAILED', 'boom');
             },
             r'$log': (args) => calls.add([r'$log', args]),
           },
@@ -50,22 +50,22 @@ void main() {
   });
 
   group('host calls', () {
-    const origin = 'https://inlaid.localhost';
+    const origin = 'https://inlayer.localhost';
     late List<Map<String, Object?>> sent;
-    late InlaidRpc rpc;
+    late InlayerRpc rpc;
     setUp(() {
       sent = [];
-      rpc = InlaidRpc(origin: origin, send: (text) => sent.add(jsonDecode(text)));
+      rpc = InlayerRpc(origin: origin, send: (text) => sent.add(jsonDecode(text)));
     });
     Future<void> fromPage(Map<String, Object?> message) =>
         rpc.receive(jsonEncode(message), from: origin, mainFrame: true);
 
     test('wait for ready, then go out in order', () async {
-      rpc.call(r'$inlaid:navigate', ['/a']);
+      rpc.call(r'$inlayer:navigate', ['/a']);
       final result = rpc.call('cartCount', [1]);
       expect(sent, isEmpty);
       await fromPage({'v': 1, 'ready': true});
-      expect(sent.map((m) => m['method']), [r'$inlaid:navigate', 'cartCount']);
+      expect(sent.map((m) => m['method']), [r'$inlayer:navigate', 'cartCount']);
       expect(sent[0].containsKey('id'), isFalse);
       await fromPage({'v': 1, 'id': sent[1]['id'], 'ok': true, 'value': 3});
       expect(await result, 3);
@@ -80,7 +80,7 @@ void main() {
         'ok': false,
         'error': {'code': 'UNKNOWN_METHOD', 'message': 'no'},
       });
-      await expectLater(result, throwsA(isA<InlaidBridgeError>().having((e) => e.code, 'code', 'UNKNOWN_METHOD')));
+      await expectLater(result, throwsA(isA<InlayerBridgeError>().having((e) => e.code, 'code', 'UNKNOWN_METHOD')));
     });
 
     test('time out, also while queued, and a new document waits for ready again', () {
@@ -88,7 +88,7 @@ void main() {
         Object? error;
         rpc.call('x').catchError((Object e) => error = e);
         async.elapse(const Duration(seconds: 31));
-        expect((error as InlaidBridgeError?)?.code, 'TIMEOUT');
+        expect((error as InlayerBridgeError?)?.code, 'TIMEOUT');
         fromPage({'v': 1, 'ready': true});
         async.flushMicrotasks();
         expect(sent, isEmpty);
@@ -100,11 +100,11 @@ void main() {
     });
 
     test('page errors reach onWebError', () async {
-      InlaidWebError? got;
+      InlayerWebError? got;
       rpc.onWebError = (e) => got = e;
       await fromPage({
         'v': 1,
-        'method': r'$inlaid:error',
+        'method': r'$inlayer:error',
         'args': [
           {'message': 'boom', 'stack': 'at x'}
         ],
