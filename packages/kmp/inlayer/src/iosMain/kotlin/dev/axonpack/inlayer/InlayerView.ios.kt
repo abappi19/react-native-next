@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
@@ -58,5 +59,10 @@ public actual fun InlayerView(
             webView.configuration.userContentController.removeScriptMessageHandlerForName(NAME)
         }
     }
-    UIKitView(factory = { webView }, modifier = modifier)
+    UIKitView(
+        factory = { webView },
+        modifier = modifier,
+        // Without it the page is hidden from VoiceOver (and from UI tests).
+        properties = UIKitInteropProperties(isNativeAccessibilityEnabled = true),
+    )
 }
