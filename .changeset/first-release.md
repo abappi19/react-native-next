@@ -10,3 +10,4 @@ First release.
 - Typed bridge: `nativeBridge()` on the page calls `handlers` in the app, with origin checks, timeouts, error codes, events and error reporting
 - `withReactNativeNext` and `placeholderParams` for the Next config, and the `react-native-next build` CLI
 - Expo config plugin that copies the export into the iOS and Android projects
+- Its own copy of react-native-webview under its own names, so it works next to an app's react-native-webview

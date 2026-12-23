@@ -10,9 +10,8 @@ Runs a Next.js app inside a React Native app. The app ships the web build in its
 
 ## Requirements
 
-- Expo SDK 55 or later (or React Native with Expo Modules), iOS 16.4+, Android 7+.
+- React Native 0.80 or later with the New Architecture, iOS 15.1+, Android 7+. The config plugin needs Expo SDK 55 or later; without Expo, copy the export into the native projects yourself.
 - Next.js 15 or 16, App Router or Pages Router.
-- The react-native-webview fork with request interception, installed under the `react-native-webview` name. See [Install](#install).
 
 ## Install
 
@@ -20,17 +19,7 @@ Runs a Next.js app inside a React Native app. The app ships the web build in its
 npm install react-native-next
 ```
 
-react-native-next needs two small native hooks that the stock react-native-webview doesn't have: a URL scheme handler registry on iOS and request interception on Android. They live in [abappi19/react-native-webview](https://github.com/abappi19/react-native-webview), whose [`FORK-CHANGES.md`](https://github.com/abappi19/react-native-webview/blob/react-native-webview-3783-request-interception/FORK-CHANGES.md) lists every difference from upstream. Install it under the `react-native-webview` name, so every library in the app uses the same copy:
-
-```json
-{
-  "dependencies": {
-    "react-native-webview": "npm:@abappi19/react-native-webview@<version>"
-  }
-}
-```
-
-The fork isn't on npm yet. Until it is, point the example app at a local checkout with `RNN_WEBVIEW_PATH` (see [Example](#example)).
+react-native-next brings its own web view: a copy of [react-native-webview](https://github.com/react-native-webview/react-native-webview) under its own names, with two small native hooks that serve the bundled files. An app that also uses react-native-webview keeps working, because the two don't share any class, package or component name. What was copied and renamed is listed in [`notes/fork-changes.md`](notes/fork-changes.md), and the license in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Set up the Next app
 
@@ -118,7 +107,7 @@ export function Screen({ path }: { path: string }) {
 
 ### `NextView` props
 
-`NextView` takes every react-native-webview prop except `source`, `onMessage` and `originWhitelist`, plus:
+`NextView` takes the web view props (the same as react-native-webview's) except `source`, `onMessage` and `originWhitelist`, plus:
 
 | Prop            | Type                                                           | What it does                                                                                             |
 | --------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -211,7 +200,6 @@ bun install
 bun run build
 (cd example/next && bun run build)
 cd example/expo
-export RNN_WEBVIEW_PATH=/path/to/react-native-webview/packages/react-native-webview
 npx expo prebuild --clean
 npx expo run:ios
 xcrun simctl openurl booted rnnexample://items/42

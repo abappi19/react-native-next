@@ -11,4 +11,29 @@ New code sits in new files, and each upstream file gets one call into it, so the
 | `packages/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewRequestInterceptors.java` (new) | An app-wide list of `BiFunction<WebView, WebResourceRequest, WebResourceResponse>` interceptors, asked in order; the first non-null response wins.      | Android serves local content by answering `shouldInterceptRequest`, which this library's `WebViewClient` doesn't expose.                                          | Yes. It's the Android side of issue #3783.  |
 | `packages/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java`                    | Overrides `shouldInterceptRequest` to ask the registered interceptors, falling back to the default.                                                     | Routes every request through the interceptors.                                                                                                                    | Yes, with the list.                         |
 
-Registering uses plain platform types (`WKURLSchemeHandler`, `BiFunction`), so a caller can register through the Objective-C runtime or reflection and build without a compile-time dependency on this library.
+## Vendored copy
+
+react-native-next carries its own copy of the fork's web view, so it doesn't depend on the react-native-webview package and can sit next to an app's own copy of it. The copy is fork commit `c07d9b9` (react-native-webview 17.2.0, upstream commit `d739834`). Its MIT notice is in `THIRD_PARTY_NOTICES.md`.
+
+It holds the iOS and Android parts only: `ios/webview/`, `android/src/main/java/dev/abappi19/reactnativenext/webview/`, `android/src/main/res/xml/rnn_webview_file_provider_paths.xml`, and the view layer in `src/webview/`. The macOS, Windows and visionOS parts aren't copied.
+
+Renamed so nothing clashes with react-native-webview in the same app:
+
+| Upstream                                                                                                                                                         | Here                                                                          |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `RNC` prefix on every class, protocol, file, the native component (`RNCWebView`), the native module (`RNCWebViewModule`) and the codegen spec (`RNCWebViewSpec`) | `RNN` (`RNNWebView`, `RNNWebViewModule`, `RNNWebViewSpec`)                    |
+| Java package `com.reactnativecommunity.webview`                                                                                                                  | `dev.abappi19.reactnativenext.webview`                                        |
+| `_SwizzleHelperWK` class, `CUSTOM_SELECTOR` constant, `stringTo…Enum` functions                                                                                  | `RNNSwizzleHelperWK`, `RNN_CUSTOM_SELECTOR`, `rnnStringTo…Enum`               |
+| File provider authority `${applicationId}.fileprovider`, resource `file_provider_paths`                                                                          | `${applicationId}.rnnwebview.fileprovider`, `rnn_webview_file_provider_paths` |
+| Pod `react-native-webview`                                                                                                                                       | Part of the `ReactNativeNext` pod                                             |
+
+The vendored TypeScript files start with `// @ts-nocheck`, because upstream checks them with its own settings. Nothing else in the copy is edited.
+
+Our own code connects to the two hooks: `ios/RNNNextSchemeSetup.m` registers the scheme handler when the app loads, and `ReactNativeNextPackage.kt`, the Android package linked through `react-native.config.js`, registers the request interceptor.
+
+### Updating the copy
+
+1. Rebase the fork's branch `react-native-webview-3783-request-interception` on the new upstream release, and update `FORK-CHANGES.md` there if anything moved.
+2. In this package, run `scripts/vendor-webview.sh <fork checkout>/packages/react-native-webview`. It replaces the copy and applies every rename above.
+3. Update the commit and version here and in `THIRD_PARTY_NOTICES.md`.
+4. Check that `grep -rn "RNC\|reactnativecommunity" ios/webview android/src/main src/webview` finds nothing, then run the tests and both example builds, including the build with react-native-webview installed alongside.
