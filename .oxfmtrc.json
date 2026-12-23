@@ -1,0 +1,11 @@
+{
+  "printWidth": 100,
+  "ignorePatterns": [
+    "**/build",
+    "bun.lock",
+    "example/*/ios",
+    "example/*/android",
+    "example/*/out",
+    "example/*/.next"
+  ]
+}
