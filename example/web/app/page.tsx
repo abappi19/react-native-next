@@ -21,6 +21,9 @@ export default function Home() {
           <Link href="/legacy/7">Pages Router: legacy 7</Link>
         </li>
         <li>
+          <Link href="/camera">Camera</Link>
+        </li>
+        <li>
           <a href="/native-only/scanner">Native screen</a>
         </li>
       </ul>
