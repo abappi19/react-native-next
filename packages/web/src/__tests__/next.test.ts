@@ -48,4 +48,12 @@ describe("withInlayer", () => {
       ".json",
     ]);
   });
+
+  it("gives webpack's persistent cache its own name in an inlayer build", () => {
+    process.env.INLAYER = "1";
+    const cache = { type: "filesystem", name: "client-production" };
+    const webpack = withInlayer({}).webpack!({ cache }, {});
+    expect(webpack.cache).toEqual({ type: "filesystem", name: "client-production-inlayer" });
+    expect(withInlayer({}).webpack!({ cache: false }, {}).cache).toBe(false);
+  });
 });

@@ -86,7 +86,9 @@ export default withInlayer({});
 ```
 
 In an inlayer build, `withInlayer` switches to a static export with unoptimized images and adds the
-`.inlayer.*` extensions for webpack and Turbopack. Every other build gets your config unchanged.
+`.inlayer.*` extensions for webpack and Turbopack. It also gives webpack's build cache its own
+name, so a browser build and an inlayer build in the same folder never reuse each other's modules.
+Every other build gets your config unchanged.
 
 Each App Router page with a dynamic segment exports one placeholder page, which the app serves for
 every value:
