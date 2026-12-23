@@ -22,13 +22,13 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "inlaid-example"
+rootProject.name = "inlayer-example"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(":shared", ":androidApp")
 
 // Use the library from this repository, the way an app would use the published artifact.
 includeBuild("..") {
     dependencySubstitution {
-        substitute(module("dev.axonpack:inlaid")).using(project(":inlaid"))
+        substitute(module("dev.axonpack:inlayer")).using(project(":inlayer"))
     }
 }
