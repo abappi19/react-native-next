@@ -1,7 +1,8 @@
 ## Unreleased
 
 - `media` on `InlayerView` (`deny`, `prompt` or `grant`) answers the page's camera and microphone
-  requests on Android.
+  requests on Android and iOS. iOS needs `NSCameraUsageDescription` and
+  `NSMicrophoneUsageDescription` in `Info.plist`.
 
 ## 0.1.0
 
