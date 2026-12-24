@@ -1,6 +1,6 @@
 {
   "name": "@inlayer/react-native",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Run a statically exported web app inside a React Native app, with every route resolved on device and a typed two-way bridge",
   "keywords": [
     "expo",
