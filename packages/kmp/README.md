@@ -89,22 +89,22 @@ fun WebScreen() {
 
 - Android back walks the page's history while there is any, and the iOS swipe-back gesture is on.
 - On iOS the page is visible to VoiceOver and to UI test tools.
-- On Android, `media` decides what the page may do with the camera and microphone (see below).
+- `media` decides what the page may do with the camera and microphone (see below).
 - `state.navigate("/items/7")` moves the page with the web app's own router. `state.goBack()` goes back in the page's history and returns false when there's nothing to go back to.
 
 ## Camera and microphone
 
-On Android the page's `getUserMedia` goes through `media`:
+The page's `getUserMedia` goes through `media`. Only the app origin is granted, and on iOS only the main frame.
 
-| `MediaPolicy`      | What happens                                                                                               |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `Deny`             | Every request is refused                                                                                   |
-| `Prompt` (default) | Android asks for a missing `CAMERA` or `RECORD_AUDIO` permission, then the page gets what the user allowed |
-| `Grant`            | The page gets what the app already holds, with no prompt                                                   |
+| `MediaPolicy`      | Android                                                                                             | iOS                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Deny`             | Every request is refused                                                                            | Every request is refused                                                          |
+| `Prompt` (default) | Android asks for a missing `CAMERA` or `RECORD_AUDIO` permission, then grants what the user allowed | Granted, so iOS shows its own dialog when the app doesn't hold the permission yet |
+| `Grant`            | Granted when the app already holds the permission, with no prompt                                   | Granted when the app already holds the permission, with no prompt                 |
 
-Only the app origin is granted. Declare `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` in your app's manifest for whatever the page uses; the library doesn't add them. The prompt goes through the hosting activity's `ActivityResultRegistry`, which any `ComponentActivity` has.
+On Android, declare `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` in your app's manifest for whatever the page uses; the library doesn't add them. The prompt goes through the hosting activity's `ActivityResultRegistry`, which any `ComponentActivity` has.
 
-On iOS, `media` does nothing: the package has no permission hook there yet. See `spec/ROUTES.md` in the repo for camera support on iOS.
+On iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to your app's `Info.plist` before the page uses the camera or microphone. iOS refuses real capture without them, and WebKit may hide `navigator.mediaDevices`. WebKit's own per-site prompt never shows. WebKit keeps a camera or microphone grant after it's given, across navigations, until the page is reloaded or the view goes away. A stricter `media` takes effect at the next reload. A refusal isn't kept.
 
 ## The bridge
 
@@ -145,11 +145,11 @@ fun InlayerView(
 )
 ```
 
-Shows the bundled `inlayer-www` folder from the app origin, opening at `state.initialPath`, with `bridge` connected to the page. `media` answers the page's camera and microphone requests on Android (see [Camera and microphone](#camera-and-microphone)); iOS ignores it.
+Shows the bundled `inlayer-www` folder from the app origin, opening at `state.initialPath`, with `bridge` connected to the page. `media` answers the page's camera and microphone requests (see [Camera and microphone](#camera-and-microphone)).
 
 ### `MediaPolicy`
 
-`enum class MediaPolicy { Deny, Prompt, Grant }`. What the page may do with the camera and microphone on Android.
+`enum class MediaPolicy { Deny, Prompt, Grant }`. What the page may do with the camera and microphone.
 
 ### `InlayerState` and `rememberInlayerState`
 
@@ -212,6 +212,7 @@ cd packages/kmp
 open example/iosApp/iosApp.xcodeproj                     # iOS, then run in Xcode
 maestro test example/e2e/bridge-and-routing.yaml         # the end-to-end flow, on either
 maestro test example/e2e/media-android.yaml              # the media policy, Android only
+maestro test example/e2e/media-ios.yaml                  # the media policy, iOS only
 ```
 
 ## Development
