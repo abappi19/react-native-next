@@ -90,10 +90,11 @@ Do the same by hand:
 
 ## Show the web app
 
-Define the contract once, in a file both apps import (see `@inlayer/web` for the rules):
+The contract lives in the web app's `bridge.ts` (see `@inlayer/web`), next to the page's side of
+the bridge:
 
 ```ts
-// bridge.ts
+// web/bridge.ts
 import type { InlayerContract } from "@inlayer/web";
 
 export type AppBridge = InlayerContract<{
@@ -114,6 +115,7 @@ Create the app's side and pass it to the view:
 import { createBridge, InlayerView } from "@inlayer/react-native";
 import { Platform } from "react-native";
 
+// A type-only import, so none of the page's code ends up in the app.
 import type { AppBridge } from "../web/bridge";
 
 const bridge = createBridge<AppBridge>({
@@ -172,8 +174,26 @@ without them WebKit may hide `navigator.mediaDevices`.
 first. `onMessage` gets only messages that aren't the bridge's, for example from a devtools script
 you inject.
 
-The ref has `goBack()`, `reload()` and `navigate(path)`. `navigate` moves the page in place like a new
-`path` prop, and also works when the path is the same as before. `allowsBackForwardNavigationGestures` is on by default.
+The ref's type is `InlayerViewRef`, with `goBack()`, `reload()` and `navigate(path)`. `navigate` moves
+the page in place like a new `path` prop, and also works when the path is the same as before.
+`allowsBackForwardNavigationGestures` is on by default.
+
+```tsx
+import { InlayerView } from "@inlayer/react-native";
+import type { InlayerViewRef } from "@inlayer/react-native";
+import { useRef } from "react";
+import { Button } from "react-native";
+
+export function Shop() {
+  const web = useRef<InlayerViewRef>(null);
+  return (
+    <>
+      <Button title="Cart" onPress={() => web.current?.navigate("/cart")} />
+      <InlayerView ref={web} bridge={bridge} />
+    </>
+  );
+}
+```
 
 `bundleOrigin()` returns the origin the bundle is served from: `inlayer://localhost` on iOS,
 `https://inlayer.localhost` on Android.

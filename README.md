@@ -5,13 +5,15 @@ native app. The app serves the files from a fixed origin inside the app, with no
 resolves every route from the build's own output, and gives the page typed calls to native code and
 back.
 
-| Folder             | What it holds                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------- |
-| `spec/`            | The rules every platform follows (serving, the bridge protocol, the web build) and their fixtures |
-| `native/`          | The iOS and Android code every host builds on                                                     |
-| `packages/web`     | [`@inlayer/web`](packages/web): what the web app imports, plus the build step                     |
-| `packages/flutter` | [`inlayer`](packages/flutter) on pub.dev: the Flutter host for iOS and Android                    |
-| `example/web`      | A Next.js site every example app bundles                                                          |
+| Folder                  | What it holds                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `spec/`                 | The rules every platform follows (serving, the bridge protocol, the web build) and their fixtures |
+| `native/`               | The iOS and Android code every host builds on                                                     |
+| `packages/web`          | [`@inlayer/web`](packages/web): what the web app imports, plus the build step                     |
+| `packages/react-native` | [`@inlayer/react-native`](packages/react-native): the React Native host for iOS and Android       |
+| `packages/flutter`      | [`inlayer`](packages/flutter) on pub.dev: the Flutter host for iOS and Android                    |
+| `packages/kmp`          | [`dev.axonpack:inlayer`](packages/kmp): the Kotlin Multiplatform host for Android and iOS         |
+| `example/web`           | A Next.js site every example app bundles                                                          |
 
 ## Development
 
