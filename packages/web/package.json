@@ -1,6 +1,6 @@
 {
   "name": "@inlayer/web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The web side of inlayer: a typed two-way bridge to the native app, and the build step for Next.js, Vite and static sites",
   "keywords": [
     "bridge",
