@@ -1,0 +1,21 @@
+name: iOS
+
+on:
+  pull_request:
+    paths:
+      - "native/ios/**"
+      - ".github/workflows/ios.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iOS core
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: native/ios
+        run: swift test
