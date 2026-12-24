@@ -76,7 +76,7 @@ InlayerView(
 | `onBridgeCall`  | `void Function(InlayerBridgeCall)?` | Called after each call from the page, with `method`, `time` and the error code if it failed.                   |
 | `onWebError`    | `void Function(InlayerWebError)?`   | Called with errors and rejections the page didn't catch (`message`, `stack`).                                  |
 | `devServerUrl`  | `String?`                           | In debug builds, loads this dev server instead of the bundle. Release builds ignore it.                        |
-| `media`         | `InlayerMediaPolicy`                | Camera and microphone for the page on Android: `deny`, `prompt` (default) or `grant`. See below.               |
+| `media`         | `InlayerMediaPolicy`                | Camera and microphone for the page: `deny`, `prompt` (default) or `grant`. See below.                          |
 
 Handler names starting with `$` are fire-and-forget: the page doesn't wait, and the return value is
 dropped. To fail a call with your own message, throw `InlayerBridgeError('HANDLER_FAILED', 'message')`.
@@ -110,22 +110,27 @@ is `UNKNOWN_METHOD`, `HANDLER_FAILED`, `VERSION` or `TIMEOUT` (no answer in 30 s
 
 ### Camera and microphone
 
-On Android the page can call `getUserMedia`, and `media` decides what it gets. Only pages from the
-app's origin are ever granted, and only the camera and microphone. A frame on the same origin counts
-as the page, since Android doesn't say which frame asked.
+The page can call `getUserMedia`, and `media` decides what it gets. Only pages from the app's origin
+are ever granted, and only the camera and microphone.
 
-| `media`            | What happens                                                                                       |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| `deny`             | Every request is refused                                                                           |
-| `prompt` (default) | Missing `CAMERA` or `RECORD_AUDIO` permissions are requested, then granted if the user allows them |
-| `grant`            | Granted when the app already holds the permission, with no prompt                                  |
+| `media`            | What happens                                                                    |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `deny`             | Every request is refused                                                        |
+| `prompt` (default) | Granted, and the system asks first when the app doesn't hold the permission yet |
+| `grant`            | Granted when the app already holds the permission, with no prompt               |
 
-Declare `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` in the app's manifest for
-whatever the page may use. A new `media` value applies to the next request. A dev server
-(`devServerUrl`) isn't the app's origin, so its requests are refused.
+A new `media` value applies to the next request. A dev server (`devServerUrl`) isn't the app's
+origin, so its requests are refused.
 
-On iOS, `media` does nothing: the plugin has no permission hook there yet. See `spec/ROUTES.md` in
-the repo for camera support on iOS.
+On Android, declare `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` in the app's
+manifest for whatever the page may use. Missing permissions are requested at runtime. A frame on the
+same origin counts as the page, since Android doesn't say which frame asked.
+
+On iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to the app's
+`Info.plist`. Without them WebKit gives the page no `navigator.mediaDevices` at all. Only the main
+frame is granted, and iOS's own permission dialog is the only one the user sees. WebKit keeps a
+camera or microphone grant after it's given, across navigations, until the page is reloaded or the
+view goes away. A stricter `media` takes effect at the next reload. A refusal isn't kept.
 
 ### Back navigation
 
@@ -156,6 +161,7 @@ checks it on an iOS simulator and an Android emulator.
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `flutter test`                                     | The bridge protocol against `spec/fixtures/rpc.json`, routing rules, the contract check and the bundle step         |
 | `maestro test example/e2e/media-android.yaml`      | Android only: `prompt` with the user allowing, `deny` while the app holds `CAMERA`, and `grant` with and without it |
+| `maestro test example/e2e/media-ios.yaml`          | iOS only: `prompt`, `deny` while the app holds the camera permission, and `grant` with and without it               |
 | `maestro test example/e2e/bridge-and-routing.yaml` | Calls both ways, `$` methods, each kind of route, reloads, back, a new `path` and a native rule, in the example app |
 
 The route resolver and the transport live in the shared native core (`native/` in the repo) and are
