@@ -35,7 +35,8 @@ public class BridgeException(
 
 /**
  * The app's side of the bridge protocol (`spec/RPC.md`). Register the methods the page may call with
- * [handle], call the page's methods with [call], and send it fire-and-forget `$` methods with [send].
+ * [handle], call the page's methods with [call], and send any of them without waiting with [send] (a `$`
+ * signal). A `$name` signal from the page runs the `name` handler and drops its result.
  * Arguments and results go through kotlinx.serialization. Use it from the main thread.
  */
 public class Bridge(
@@ -77,7 +78,7 @@ public class Bridge(
         method: String,
         args: List<JsonElement> = emptyList(),
     ): JsonElement? {
-        require(!method.startsWith("$") && METHOD.matches(method)) { "Use send() for $method" }
+        require(METHOD.matches(method)) { "$method isn't a valid method name" }
         val id = (++nextId).toString()
         val result = CompletableDeferred<JsonElement?>()
         pending[id] = result
@@ -104,15 +105,13 @@ public class Bridge(
         b: B,
     ): R = decodeValue(callJson(method, listOf(Json.encodeToJsonElement(a), Json.encodeToJsonElement(b))))
 
-    /** Sends the page a fire-and-forget `$` method. It waits in a queue until the page is ready. */
+    /** Sends the page's [method] without waiting, as a `$method` signal. It waits in a queue until the page is ready. */
     public fun sendJson(
         method: String,
         args: List<JsonElement> = emptyList(),
     ) {
-        require(
-            method.startsWith("$") && METHOD.matches(method),
-        ) { "Only \$ methods can be sent; use call() for $method" }
-        post(message(null, method, args))
+        require(METHOD.matches(method)) { "$method isn't a valid method name" }
+        post(message(null, "\$$method", args))
     }
 
     public fun send(method: String): Unit = sendJson(method)
@@ -156,10 +155,13 @@ public class Bridge(
             if (message["ready"] == JsonPrimitive(true)) markReady() else id?.let { settle(it, message) }
             return null
         }
-        val method = (methodField as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+        val wireMethod = (methodField as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
         val args = message["args"].let { if (it == null) JsonArray(emptyList()) else it as? JsonArray } ?: return null
 
-        val replyId = id?.takeUnless { method.startsWith("$") }
+        // `$name` is a signal for the handler `name`, and never gets an answer.
+        val isSignal = wireMethod.startsWith("$")
+        val method = if (isSignal) wireMethod.substring(1) else wireMethod
+        val replyId = id?.takeUnless { isSignal }
 
         fun fail(
             code: String,
@@ -172,7 +174,7 @@ public class Bridge(
             return fail("VERSION", "Protocol $version isn't supported (expected $VERSION)")
         }
         if (!allowed) return fail("FORBIDDEN", "Only the app's main frame may call native methods")
-        if (method == "\$inlayer:error") {
+        if (method == "inlayer:error") {
             val error = args.firstOrNull() as? JsonObject
             onWebError?.invoke(
                 error?.get("message")?.jsonPrimitive?.content ?: "",
@@ -258,7 +260,7 @@ public class Bridge(
     internal companion object {
         const val VERSION = 1
         const val LOAD_MARKER = "__inlayer:load"
-        val METHOD = Regex("""^\$?[A-Za-z_][A-Za-z0-9_]*$""")
+        val METHOD = Regex("""^[A-Za-z_][A-Za-z0-9_]*$""")
     }
 }
 

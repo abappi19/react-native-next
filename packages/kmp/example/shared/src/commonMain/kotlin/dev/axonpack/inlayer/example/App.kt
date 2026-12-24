@@ -47,7 +47,7 @@ fun App() {
                     question = arg<String>(0) to answer
                     answer.await()
                 }
-                handle("\$track") { status = "Tracked: ${arg<String>(0)}" }
+                handle("track") { status = "Tracked: ${arg<String>(0)}" }
             }
         }
     val rules = remember { listOf(RouteRule(Regex("^/native-only/"), RouteTarget.Native)) }
@@ -58,7 +58,7 @@ fun App() {
                 Choice("Back") { state.goBack() }
                 Choice("Cart") { scope.launch { status = "Cart: ${bridge.call<Int>("cartCount")}" } }
                 Choice("Banner") {
-                    bridge.send("\$showBanner", "Hello from Kotlin")
+                    bridge.send("showBanner", "Hello from Kotlin")
                     status = "Banner sent"
                 }
                 Choice("Open shop") { state.navigate("/shop") }
