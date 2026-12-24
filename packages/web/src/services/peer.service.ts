@@ -20,7 +20,7 @@ export type Peer = ReturnType<typeof createPeer>;
 
 /**
  * One side of the bridge (`spec/RPC.md`). Both the page and every JavaScript host use it: it
- * answers calls with `handlers`, makes calls and `$` signals of its own, and matches replies.
+ * answers calls and `$` signals with `handlers`, makes calls and signals of its own, and matches replies.
  */
 export function createPeer(options: PeerOptions) {
   const { send, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
@@ -54,7 +54,9 @@ export function createPeer(options: PeerOptions) {
       post({ v: PROTOCOL, id, method, args });
     });
 
-  const signal = (method: string, args: unknown[]) => post({ v: PROTOCOL, method, args });
+  /** Sends `method` as a signal (`$method`): no id, no answer. */
+  const signal = (method: string, args: unknown[]) =>
+    post({ v: PROTOCOL, method: `$${method}`, args });
 
   async function receive(text: string, from?: Sender): Promise<void> {
     let message: Message;
@@ -68,9 +70,12 @@ export function createPeer(options: PeerOptions) {
     if (message.ready === true) return flush();
     if (typeof message.ok === "boolean") return settle(message);
 
-    const { id, method, args = [] } = message;
-    if (typeof method !== "string" || !Array.isArray(args)) return;
-    const answers = typeof id === "string" && !method.startsWith("$");
+    const { id, args = [] } = message;
+    if (typeof message.method !== "string" || !Array.isArray(args)) return;
+    // `$name` is a signal for the handler `name`, and never gets an answer.
+    const isSignal = message.method.startsWith("$");
+    const method = isSignal ? message.method.slice(1) : message.method;
+    const answers = typeof id === "string" && !isSignal;
     const reply = (result: Omit<Message, "v" | "id">) => {
       if (answers) send(JSON.stringify({ v: PROTOCOL, id, ...result }));
     };
@@ -112,13 +117,13 @@ export function createPeer(options: PeerOptions) {
     held.forEach(send);
   }
 
-  /** Calls the other side: `$` methods send a signal, the rest return a promise. */
+  /** Calls the other side: `name` returns a promise, `$name` sends a signal. */
   const caller = new Proxy({} as Record<string, (...args: unknown[]) => unknown>, {
     get: (_, method) => {
       if (typeof method !== "string" || method === "then") return undefined;
       return method.startsWith("$")
         ? (...args: unknown[]) => {
-            signal(method, args);
+            signal(method.slice(1), args);
           }
         : (...args: unknown[]) => call(method, args);
     },

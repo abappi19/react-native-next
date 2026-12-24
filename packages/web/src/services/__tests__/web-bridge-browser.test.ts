@@ -4,7 +4,7 @@ import { available, inlayer } from "../../index.js";
 
 describe("in a plain browser", () => {
   const bridge = inlayer<{
-    native: { getUser(id: string): Promise<string>; $track(): void };
+    native: { getUser(id: string): Promise<string>; track(): Promise<void> };
     web: Record<string, never>;
   }>({
     web: {},

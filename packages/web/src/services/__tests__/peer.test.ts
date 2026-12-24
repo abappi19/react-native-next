@@ -23,8 +23,8 @@ describe("receiving (spec/fixtures/rpc.json)", () => {
           calls.push(["fail", args]);
           throw new Error("boom");
         },
-        $log: (...args: unknown[]) => {
-          calls.push(["$log", args]);
+        log: (...args: unknown[]) => {
+          calls.push(["log", args]);
         },
         [WEB_ERROR]: (report: { message: string }) => {
           webErrors.push(report.message);
@@ -77,22 +77,22 @@ describe("calling", () => {
     await expect((pair().peer.caller as any).slow()).rejects.toMatchObject({ code: "TIMEOUT" });
   });
 
-  it("sends $ methods as signals with no id and returns nothing", () => {
+  it("sends the $ twin of any method as a signal with no id and returns nothing", () => {
     const { peer, last } = pair();
-    expect((peer.caller as any).$track("open")).toBeUndefined();
-    expect(last()).toEqual({ v: 1, method: "$track", args: ["open"] });
+    expect((peer.caller as any).$getUser("1")).toBeUndefined();
+    expect(last()).toEqual({ v: 1, method: "$getUser", args: ["1"] });
   });
 
   it("holds the host's messages until the page is ready, and again after a new page starts", async () => {
     const send = vi.fn();
     const host = createPeer({ handlers: {}, send, waitForReady: true });
-    host.signal("$a", []);
-    host.signal("$b", []);
+    host.signal("a", []);
+    host.signal("b", []);
     expect(send).not.toHaveBeenCalled();
     await host.receive(JSON.stringify({ v: 1, ready: true }));
     expect(send.mock.calls.map(([text]) => JSON.parse(text).method)).toEqual(["$a", "$b"]);
     host.reset();
-    host.signal("$c", []);
+    host.signal("c", []);
     expect(send).toHaveBeenCalledTimes(2);
     await host.receive(JSON.stringify({ v: 1, ready: true }));
     expect(send).toHaveBeenCalledTimes(3);

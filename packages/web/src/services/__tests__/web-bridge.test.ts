@@ -15,8 +15,8 @@ const { posted, assign } = vi.hoisted(() => {
 });
 
 type Bridge = {
-  native: { getUser(id: string): Promise<{ name: string }>; $track(name: string): void };
-  web: { cartCount(): Promise<number>; $refresh(): void };
+  native: { getUser(id: string): Promise<{ name: string }>; track(name: string): Promise<void> };
+  web: { cartCount(): Promise<number>; refresh(): Promise<void> };
 };
 
 const fromHost = (message: object) =>
@@ -26,7 +26,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve));
 
 describe("inside an app", () => {
   const refresh = vi.fn();
-  const bridge = inlayer<Bridge>({ web: { cartCount: async () => 3, $refresh: refresh } });
+  const bridge = inlayer<Bridge>({ web: { cartCount: async () => 3, refresh } });
 
   it("is available and tells the host it's ready", () => {
     expect(available).toBe(true);
@@ -42,17 +42,20 @@ describe("inside an app", () => {
   });
 
   it("sends $ calls without waiting", () => {
-    bridge.native.$track("open");
+    expect(bridge.native.$track("open")).toBeUndefined();
     expect(last()).toEqual({ v: 1, method: "$track", args: ["open"] });
+    bridge.native.$getUser("2");
+    expect(last()).toEqual({ v: 1, method: "$getUser", args: ["2"] });
   });
 
-  it("answers the app's calls and runs its $ calls", async () => {
+  it("answers the app's calls and runs its $ calls with the plain handler", async () => {
     fromHost({ v: 1, id: "h1", method: "cartCount", args: [] });
     await tick();
     expect(last()).toEqual({ v: 1, id: "h1", ok: true, value: 3 });
     fromHost({ v: 1, method: "$refresh", args: [] });
     await tick();
     expect(refresh).toHaveBeenCalledOnce();
+    expect(last()).toEqual({ v: 1, id: "h1", ok: true, value: 3 });
   });
 
   it("navigates when the app asks", async () => {
