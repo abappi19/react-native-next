@@ -200,7 +200,8 @@ The page runs in a secure context on both platforms, so `crypto.subtle` works. T
 a browser on iOS, where the page is served on a custom scheme:
 
 - There are no cookies. Keep state in `localStorage` or `IndexedDB`, or ask the app.
-- There is no `navigator.mediaDevices`, so `getUserMedia` isn't available. Take photos with
+- `navigator.mediaDevices` exists only when the app's `Info.plist` has `NSCameraUsageDescription` and
+  `NSMicrophoneUsageDescription`. Without them, take photos with
   `<input type="file" accept="image/*" capture>`, or add a method to the contract that the app
   implements with its own camera code:
 
@@ -208,8 +209,8 @@ a browser on iOS, where the page is served on a custom scheme:
   native: { takePhoto(): Promise<string> } // the app returns a data URL or a file path
   ```
 
-On Android, `getUserMedia` works when the host's media policy allows it. See "Secure context and
-device access" in `spec/ROUTES.md`.
+On both platforms, `getUserMedia` works when the host's media policy allows it. See "Secure context
+and device access" in `spec/ROUTES.md`.
 
 ## CLI
 
