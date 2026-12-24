@@ -11,6 +11,7 @@ Calls between the page and the app, over the protocol in `spec/RPC.md`.
 - [x] Calls time out after 30 seconds by default
 - [x] The page's uncaught errors and rejections reach `onWebError`
 - [x] Messages are JSON; nothing is evaluated as code
+- [x] The app's `injectedJavaScriptBeforeContentLoaded` runs after the bridge script, and messages that aren't the bridge's reach the app's `onMessage`
 - [ ] Warn when the app's handlers don't match `_inlayer/contract.json`
 
 ## Won't do

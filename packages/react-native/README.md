@@ -150,8 +150,7 @@ or in `useMemo`, and pass it to one `InlayerView`.
 ### `InlayerView` props
 
 `InlayerView` takes the web view props (the same as react-native-webview's) except `source`,
-`onMessage`, `originWhitelist`, `injectedJavaScriptBeforeContentLoaded` and
-`mediaCapturePermissionGrantType`, plus:
+`originWhitelist` and `mediaCapturePermissionGrantType`, plus:
 
 | Prop            | Type                                                           | What it does                                                                                             |
 | --------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -168,6 +167,10 @@ if the user allows it. `grant` grants what the app already holds, without asking
 `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` for what you grant. On iOS, the page
 only gets `navigator.mediaDevices` when `Info.plist` has `NSCameraUsageDescription` and
 `NSMicrophoneUsageDescription`, which the config plugin adds.
+
+`injectedJavaScriptBeforeContentLoaded` runs after inlayer's own script, so the bridge is set up
+first. `onMessage` gets only messages that aren't the bridge's, for example from a devtools script
+you inject.
 
 The ref has `goBack()`, `reload()` and `navigate(path)`. `navigate` moves the page in place like a new
 `path` prop, and also works when the path is the same as before. `allowsBackForwardNavigationGestures` is on by default.

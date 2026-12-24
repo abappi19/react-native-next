@@ -9,11 +9,7 @@ export type RouteRule = { match: RegExp; target: RouteTarget };
 
 export type InlayerViewProps = Omit<
   WebViewProps,
-  | "source"
-  | "onMessage"
-  | "originWhitelist"
-  | "injectedJavaScriptBeforeContentLoaded"
-  | "mediaCapturePermissionGrantType"
+  "source" | "originWhitelist" | "mediaCapturePermissionGrantType"
 > & {
   /** Path to open, for example `/items/123`. Changing it later moves the page in place. */
   path?: string;

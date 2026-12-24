@@ -3,7 +3,9 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import type { ComponentType, Ref } from "react";
 import { BackHandler, Linking } from "react-native";
 
-import { bundleOrigin, LOAD_MARKER, TRANSPORT_SCRIPT } from "../consts/web-view.const";
+import { LOAD_MARKER } from "../consts/message.const";
+import { bundleOrigin, TRANSPORT_SCRIPT } from "../consts/web-view.const";
+import { isInlayerMessage } from "../utils/inlayer-message.util";
 import { createBridge, wire } from "../services/bridge.service";
 import type { InlayerViewProps, InlayerViewRef } from "../types/inlayer-view.type";
 import { routeTarget } from "../utils/route-target.util";
@@ -72,11 +74,18 @@ export const InlayerView = forwardRef<InlayerViewRef, InlayerViewProps>(function
       ref={webView}
       source={{ uri: initialUri }}
       originWhitelist={[`${origin}*`]}
-      injectedJavaScriptBeforeContentLoaded={TRANSPORT_SCRIPT}
+      // Ours runs first, so the transport exists before the app's own script (a debugging hook, say).
+      injectedJavaScriptBeforeContentLoaded={
+        props.injectedJavaScriptBeforeContentLoaded
+          ? `${TRANSPORT_SCRIPT}\n${props.injectedJavaScriptBeforeContentLoaded}`
+          : TRANSPORT_SCRIPT
+      }
       // Read by the media handlers in InlayerPackage (Android) and InlayerSchemeSetup (iOS).
       mediaCapturePermissionGrantType={media}
       onMessage={(event: WebViewMessageEvent) => {
         const { data, url } = event.nativeEvent;
+        // Anything that isn't the bridge's goes to the app's own handler.
+        if (!isInlayerMessage(data)) return props.onMessage?.(event);
         if (data === LOAD_MARKER) {
           // A new document: hold messages for it until its bridge says it's ready.
           pageUrl.current = url;
