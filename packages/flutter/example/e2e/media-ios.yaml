@@ -1,0 +1,44 @@
+# iOS only: the camera policy (`media` on InlayerView). Runs on a simulator with the example
+# installed: `maestro test example/e2e/media-ios.yaml`. The simulator never shows iOS's camera
+# dialog, so `prompt` asking the user can only be checked on a device. WebKit keeps a grant for the
+# rest of the page, so each stricter case starts from a fresh launch.
+appId: dev.axonpack.inlayer.flutterexample
+---
+# prompt (the default): granted, and the page gets the camera.
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+- tapOn: "Camera"
+- tapOn: "Start camera"
+- assertVisible: "Camera: on"
+
+# deny: refused, even though the app holds the camera permission.
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+- tapOn: "Media: prompt"
+- tapOn: "Media: grant"
+- assertVisible: "Media: deny"
+- tapOn: "Camera"
+- tapOn: "Start camera"
+- assertVisible: "Camera: refused \\(NotAllowedError\\)"
+
+# After a refusal WebKit asks again, so switching to grant applies on the same page.
+- tapOn: "Media: deny"
+- tapOn: "Media: prompt"
+- assertVisible: "Media: grant"
+- tapOn: "Start camera"
+- assertVisible: "Camera: on"
+
+# grant without the permission: refused.
+- launchApp:
+    clearState: true
+    permissions:
+      camera: deny
+- tapOn: "Media: prompt"
+- assertVisible: "Media: grant"
+- tapOn: "Camera"
+- tapOn: "Start camera"
+- assertVisible: "Camera: refused \\(NotAllowedError\\)"
