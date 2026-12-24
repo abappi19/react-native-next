@@ -1,4 +1,4 @@
-// @ts-nocheck -- vendored from react-native-webview (see notes/fork-changes.md)
+// @ts-nocheck -- vendored from react-native-webview (see VENDORED.md)
 import type { CodegenTypes, TurboModule } from 'react-native';
 import { TurboModuleRegistry } from 'react-native';
 

@@ -1,4 +1,4 @@
-// @ts-nocheck -- vendored from react-native-webview (see notes/fork-changes.md)
+// @ts-nocheck -- vendored from react-native-webview (see VENDORED.md)
 import escapeStringRegexp from 'escape-string-regexp';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Linking, View, ActivityIndicator, Text, Platform } from 'react-native';

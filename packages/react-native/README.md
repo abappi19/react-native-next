@@ -34,9 +34,9 @@ npm install @inlayer/react-native @inlayer/web
 
 The package brings its own web view: a copy of
 [react-native-webview](https://github.com/react-native-webview/react-native-webview) under its own
-names, with two small native hooks that serve the bundled files. An app that also uses
-react-native-webview keeps working, because the two share no class, package or component name. What
-was copied and renamed is in [`notes/fork-changes.md`](notes/fork-changes.md), and the license in
+names, with a few small native hooks that serve the bundled files and answer camera requests. An app
+that also uses react-native-webview keeps working, because the two share no class, package or
+component name. What was copied and changed is in [`VENDORED.md`](VENDORED.md), and the license in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Bundle the web build

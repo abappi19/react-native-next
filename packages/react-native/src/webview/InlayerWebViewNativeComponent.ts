@@ -1,4 +1,4 @@
-// @ts-nocheck -- vendored from react-native-webview (see notes/fork-changes.md)
+// @ts-nocheck -- vendored from react-native-webview (see VENDORED.md)
 import type { CodegenTypes, HostComponent, ViewProps } from 'react-native';
 import { codegenNativeCommands, codegenNativeComponent } from 'react-native';
 

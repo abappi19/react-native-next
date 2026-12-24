@@ -1,4 +1,4 @@
-// @ts-nocheck -- vendored from react-native-webview (see notes/fork-changes.md)
+// @ts-nocheck -- vendored from react-native-webview (see VENDORED.md)
 import { ReactElement, Component, ComponentProps } from 'react';
 import {
   NativeSyntheticEvent,
