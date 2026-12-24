@@ -24,6 +24,7 @@ public actual fun InlayerView(
     modifier: Modifier,
     rules: List<RouteRule>,
     onNativeRoute: (path: String) -> Unit,
+    media: MediaPolicy,
 ) {
     val scope = rememberCoroutineScope()
     // WebKit only takes a scheme handler before the web view exists, and keeps its delegate weakly.

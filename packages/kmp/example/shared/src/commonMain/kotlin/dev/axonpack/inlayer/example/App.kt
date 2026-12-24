@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.axonpack.inlayer.Bridge
 import dev.axonpack.inlayer.InlayerView
+import dev.axonpack.inlayer.MediaPolicy
 import dev.axonpack.inlayer.RouteRule
 import dev.axonpack.inlayer.RouteTarget
 import dev.axonpack.inlayer.rememberInlayerState
@@ -35,6 +36,7 @@ fun App() {
     var question by remember { mutableStateOf<Pair<String, CompletableDeferred<Boolean>>?>(null) }
     var nativeScreen by remember { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf("") }
+    var media by remember { mutableStateOf(MediaPolicy.Prompt) }
     val scope = rememberCoroutineScope()
     val bridge =
         remember {
@@ -61,8 +63,17 @@ fun App() {
                 }
                 Choice("Open shop") { state.navigate("/shop") }
                 BasicText(status, Modifier.padding(8.dp))
+                // Cycles prompt, grant, deny; the policy applies to the page's next request.
+                Choice("Media: ${media.name.lowercase()}") { media = MediaPolicy.entries[(media.ordinal + 1) % 3] }
             }
-            InlayerView(state, bridge, Modifier.fillMaxSize(), rules, onNativeRoute = { nativeScreen = it })
+            InlayerView(
+                state,
+                bridge,
+                Modifier.fillMaxSize(),
+                rules,
+                onNativeRoute = { nativeScreen = it },
+                media = media,
+            )
         }
         question?.let { (text, answer) ->
             Overlay(text) {

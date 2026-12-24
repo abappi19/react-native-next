@@ -2,10 +2,14 @@ package dev.axonpack.inlayer
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,11 +29,20 @@ public actual fun InlayerView(
     modifier: Modifier,
     rules: List<RouteRule>,
     onNativeRoute: (path: String) -> Unit,
+    media: MediaPolicy,
 ) {
     val scope = rememberCoroutineScope()
     val currentRules by rememberUpdatedState(rules)
     val currentOnNativeRoute by rememberUpdatedState(onNativeRoute)
+    val currentMedia by rememberUpdatedState(media)
     var canGoBack by remember { mutableStateOf(false) }
+    // One runtime permission request at a time; a request that overlaps it gets what the app holds.
+    var asked by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val askLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            asked?.invoke()
+            asked = null
+        }
     val origin = InlayerRequestInterceptor.ORIGIN
 
     AndroidView(
@@ -66,6 +79,20 @@ public actual fun InlayerView(
                             isReload: Boolean,
                         ) {
                             canGoBack = view.canGoBack()
+                        }
+                    }
+                webChromeClient =
+                    object : WebChromeClient() {
+                        override fun onPermissionRequest(request: PermissionRequest) {
+                            val policy = InlayerMediaPolicy.valueOf(currentMedia.name.uppercase())
+                            InlayerMedia.onPermissionRequest(request, policy, context) { permissions, done ->
+                                if (asked != null) {
+                                    done()
+                                } else {
+                                    asked = done
+                                    askLauncher.launch(permissions)
+                                }
+                            }
                         }
                     }
                 lateinit var transport: InlayerBridge

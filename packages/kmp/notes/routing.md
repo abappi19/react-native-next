@@ -19,6 +19,8 @@ Serving the bundled web app and deciding where each navigation goes.
 
 **The app has to keep `_` folders in its assets.** AGP leaves out asset folders starting with `_` by default, which drops `_inlayer/` and Next's `_next/`. A library can't change that for the app, so the README's Android snippet sets `ignoreAssetsPattern`.
 
+**Camera and microphone come from the core.** On Android the chrome client hands `onPermissionRequest` to the core's `InlayerMedia`, which decides from the media policy, and the view asks for missing runtime permissions with an activity result launcher. One request asks at a time; a request that arrives while Android is asking gets what the app already holds. iOS has no hook yet; `spec/ROUTES.md` covers camera support there.
+
 ## Won't do
 
 - **A Gradle plugin for the copy step.** A dozen lines in the app's build file do it, and the iOS side is an Xcode build phase anyway.

@@ -1,0 +1,39 @@
+# Android only: the camera policy (`media` on InlayerView). Runs on an emulator with the example
+# installed: `maestro test example/e2e/media-android.yaml`
+appId: dev.axonpack.inlayer.example
+---
+# prompt (the default): Android asks for CAMERA, the user allows, and the page gets the camera.
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- tapOn: "Camera"
+- tapOn: "Start camera"
+- tapOn: "While using the app"
+- assertVisible: "Camera: on"
+
+# deny: refused, even though the app now holds CAMERA.
+- tapOn: "Media: prompt"
+- tapOn: "Media: grant"
+- assertVisible: "Media: deny"
+- tapOn: "Start camera"
+- assertVisible: "Camera: refused \\(NotAllowedError\\)"
+
+# grant: the app holds CAMERA, so the page gets it with no prompt.
+- tapOn: "Media: deny"
+- tapOn: "Media: prompt"
+- assertVisible: "Media: grant"
+- tapOn: "Start camera"
+- assertVisible: "Camera: on"
+
+# grant without CAMERA: refused, and Android doesn't ask.
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- tapOn: "Media: prompt"
+- assertVisible: "Media: grant"
+- tapOn: "Camera"
+- tapOn: "Start camera"
+- assertVisible: "Camera: refused \\(NotAllowedError\\)"
+- assertNotVisible: "While using the app"
