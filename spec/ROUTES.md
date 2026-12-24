@@ -135,6 +135,19 @@ The TypeScript resolver is the reference. `native/ios` and `native/android` foll
 - `Cache-Control: no-cache` on every response.
 - `Content-Security-Policy` from the table on every `.html` response.
 
+## Back and the history list
+
+Both web views leave out history entries the user never interacted with, so Back can go further than
+the page's own history suggests. This is how the web views behave; hosts and `@inlayer/web` can't
+change it.
+
+- Android skips an entry that was added without a user gesture. After a new `path` moves the page,
+  `goBack()` goes one entry further back than on iOS.
+- iOS skips a document the user never interacted with. Reload `/items/123`, let the app move the page
+  to `/shop` before the user touches it, and Back lands on the page before `/items/123`. A tap on the
+  reloaded page first is enough to keep it. `goToBackForwardListItem` skips it too, so a host has no
+  native way around it.
+
 ## Fixtures
 
 Each file in `fixtures/routes/` has `files` (every file in the export), `table`, and `cases` of
