@@ -43,20 +43,30 @@ from outside the app.
 What a page on the app origin gets, checked in Release builds of the example app (iOS 27.2 simulator,
 Android API 37 emulator):
 
-| Check                                          | iOS, `inlayer://localhost`              | Android, `https://inlayer.localhost`        |
-| ---------------------------------------------- | --------------------------------------- | ------------------------------------------- |
-| `window.isSecureContext`                       | `true`                                  | `true`                                      |
-| `crypto.subtle`                                | works                                   | works                                       |
-| `document.cookie`, plain and `Secure`          | dropped: writes are ignored, reads `""` | both work                                   |
-| `navigator.mediaDevices` (`getUserMedia`)      | `undefined`                             | present; the host's media policy answers it |
-| `<input type="file" accept="image/*" capture>` | opens the photo and file picker         | opens the camera app                        |
+| Check                                          | iOS, `inlayer://localhost`                                                                    | Android, `https://inlayer.localhost`        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `window.isSecureContext`                       | `true`                                                                                        | `true`                                      |
+| `crypto.subtle`                                | works                                                                                         | works                                       |
+| `document.cookie`, plain and `Secure`          | dropped: writes are ignored, reads `""`                                                       | both work                                   |
+| `navigator.mediaDevices` (`getUserMedia`)      | present with the camera and microphone usage keys (below); the host's media policy answers it | present; the host's media policy answers it |
+| `<input type="file" accept="image/*" capture>` | opens the photo and file picker                                                               | opens the camera app                        |
 
 - Cookies on iOS: WebKit keeps no cookies for a custom scheme. Keep state in `localStorage` or
   `IndexedDB`, or ask the app over RPC.
-- Camera and microphone on iOS: WebKit doesn't expose `navigator.mediaDevices` on a custom scheme,
-  so the page can't call `getUserMedia`. Use the file input for a photo, or an RPC method such as
-  `native.takePhoto()` that the app implements. The core has no `requestMediaCapturePermissionFor`
-  hook, since WebKit never asks it for this origin.
+- Camera and microphone on iOS: WebKit exposes `navigator.mediaDevices` on the custom scheme only
+  when the app's `Info.plist` has `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`.
+  Without them `getUserMedia` is missing, and the page can still take a photo with the file input or
+  call an RPC method such as `native.takePhoto()` that the app implements. With them, the host
+  answers `WKUIDelegate`'s `requestMediaCapturePermissionFor` with `InlayerMedia.decide` from the
+  core. It grants only to the app origin in the main frame, and WebKit's own per-site prompt never
+  shows:
+
+  | Policy             | What happens                                                                             |
+  | ------------------ | ---------------------------------------------------------------------------------------- |
+  | `deny`             | Every request is refused                                                                 |
+  | `prompt` (default) | Granted, so iOS shows its permission dialog when the app doesn't hold the permission yet |
+  | `grant`            | Granted when the app already holds the permission, with no prompt                        |
+
 - Camera and microphone on Android: the host answers `WebChromeClient.onPermissionRequest` with
   `InlayerMedia.onPermissionRequest` from the core. It grants only to the app origin (Android doesn't
   say which frame asked, so a same-origin frame counts as the page), only camera and microphone, and

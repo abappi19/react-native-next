@@ -10,7 +10,7 @@ their web view.
 | Serving the export               | `InlayerSchemeHandler`: `install(on:)` a `WKWebViewConfiguration` before the web view exists | `InlayerRequestInterceptor`: call `intercept(request)` from `shouldInterceptRequest` |
 | Reading files                    | `InlayerFiles`: `.bundle`, `.directory(url)` or your own                                     | `InlayerFiles`: `assets(assetManager)` or your own                                   |
 | Bridge transport (`spec/RPC.md`) | `InlayerBridge(webView:onMessage:onLoad:)`, `send(_:)`, `InlayerSender`                            | `InlayerBridge(webView, onLoad = …, onMessage = …)`, `send(text)`, `InlayerSender`               |
-| Camera and microphone (`spec/ROUTES.md`) | none: WebKit has no `getUserMedia` on a custom scheme | `InlayerMedia.onPermissionRequest(request, policy, context, ask)` from `onPermissionRequest` |
+| Camera and microphone (`spec/ROUTES.md`) | `InlayerMedia.decide(policy:origin:frame:type:)` from `requestMediaCapturePermissionFor`, returning the `WKPermissionDecision` | `InlayerMedia.onPermissionRequest(request, policy, context, ask)` from `onPermissionRequest` |
 
 The transport moves message text and tells the host who sent it. The host runs the checks in
 `spec/RPC.md` (version, then origin and frame, so it can answer `FORBIDDEN`), and owns ids, `$`
@@ -24,7 +24,7 @@ transport needs a system web view with `WEB_MESSAGE_LISTENER` and `DOCUMENT_STAR
 ## Tests
 
 Both run the resolver against `spec/fixtures/routes` and check that `onLoad` comes before the
-page's messages on every load. On Android that check needs a device or emulator:
+page's messages on every load. iOS also checks the media policy's decisions. On Android that check needs a device or emulator:
 
 ```sh
 cd native/ios && xcrun swift test
