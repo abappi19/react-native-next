@@ -27,7 +27,7 @@ void main() {
               calls.add(['fail', args]);
               throw const InlayerBridgeError('HANDLER_FAILED', 'boom');
             },
-            r'$log': (args) => calls.add([r'$log', args]),
+            'log': (args) => calls.add(['log', args]),
           },
         );
         final from = c['from'] as Map<String, Object?>;
@@ -68,7 +68,7 @@ void main() {
         rpc.receive(jsonEncode(message), from: origin, mainFrame: true);
 
     test('wait for ready, then go out in order', () async {
-      rpc.call(r'$inlayer:navigate', ['/a']);
+      rpc.signal('inlayer:navigate', ['/a']);
       final result = rpc.call('cartCount', [1]);
       expect(sent, isEmpty);
       await fromPage({'v': 1, 'ready': true});
@@ -112,11 +112,21 @@ void main() {
           expect(sent, isEmpty);
 
           rpc.pageStarted();
-          rpc.call(r'$y');
+          rpc.signal('y');
           expect(sent, isEmpty);
         });
       },
     );
+
+    test('signal sends \$name with no id', () async {
+      await fromPage({'v': 1, 'ready': true});
+      rpc.signal('refresh', [1]);
+      expect(sent.single, {
+        'v': 1,
+        'method': r'$refresh',
+        'args': [1],
+      });
+    });
 
     test('page errors reach onWebError', () async {
       InlayerWebError? got;

@@ -73,13 +73,12 @@ class InlayerRpc {
   /// also fires for history changes, after the page is ready.
   void pageStarted() => _ready = false;
 
-  /// Calls [method] on the page. A `$` method is a signal: it's sent without waiting, and the
-  /// future completes with null at once.
+  /// Calls [method] on the page and completes with its result.
   Future<Object?> call(String method, [List<Object?> args = const []]) {
-    if (method.startsWith(r'$')) {
-      _post(null, {'v': protocolVersion, 'method': method, 'args': args});
-      return Future.value();
-    }
+    assert(
+      !method.startsWith(r'$'),
+      'Use signal() to send $method without waiting',
+    );
     final id = '${++_nextId}';
     final completer = _pending[id] = Completer<Object?>();
     final timer = Timer(timeout, () {
@@ -96,6 +95,10 @@ class InlayerRpc {
     _post(id, {'v': protocolVersion, 'id': id, 'method': method, 'args': args});
     return completer.future.whenComplete(timer.cancel);
   }
+
+  /// Sends [method] to the page as a signal (`\$method`): no id, no answer, nothing to wait for.
+  void signal(String method, [List<Object?> args = const []]) =>
+      _post(null, {'v': protocolVersion, 'method': '\$$method', 'args': args});
 
   void _post(String? id, Map<String, Object?> message) {
     final text = jsonEncode(message);
@@ -140,7 +143,10 @@ class InlayerRpc {
     }
     final args = message['args'] ?? const <Object?>[];
     if (method is! String || args is! List<Object?>) return;
-    final isCall = id is String && !method.startsWith(r'$');
+    // `$name` is a signal for the handler `name`, and never gets an answer.
+    final isSignal = method.startsWith(r'$');
+    final name = isSignal ? method.substring(1) : method;
+    final isCall = id is String && !isSignal;
 
     final started = DateTime.now();
     void reply(Map<String, Object?> result) {
@@ -163,7 +169,7 @@ class InlayerRpc {
       );
     }
     if (!allowed) return fail('FORBIDDEN', '$from may not call native methods');
-    if (method == r'$inlayer:error') {
+    if (name == 'inlayer:error') {
       final error = args.firstOrNull;
       if (error is Map && error['message'] is String) {
         onWebError?.call(
@@ -175,9 +181,9 @@ class InlayerRpc {
       }
       return;
     }
-    final handler = handlers[method];
+    final handler = handlers[name];
     if (handler == null) {
-      return fail('UNKNOWN_METHOD', 'No native method named $method');
+      return fail('UNKNOWN_METHOD', 'No native method named $name');
     }
     try {
       final value = await handler(args);

@@ -30,8 +30,8 @@ enum InlayerMediaPolicy {
 class InlayerController {
   _InlayerViewState? _state;
 
-  /// Calls [method] on the page and completes with its result. A `$` method is fire-and-forget and
-  /// completes with null at once. Calls wait for the page to load, and time out after 30 seconds.
+  /// Calls [method] on the page and completes with its result. Calls wait for the page to load, and
+  /// time out after 30 seconds.
   Future<Object?> call(String method, [List<Object?> args = const []]) {
     final state = _state;
     if (state == null) {
@@ -44,6 +44,11 @@ class InlayerController {
     }
     return state._rpc.call(method, args);
   }
+
+  /// Sends [method] to the page without waiting (a `$` signal): its result and errors are dropped.
+  /// Like calls, it waits for the page to load. Does nothing when no [InlayerView] uses this controller.
+  void send(String method, [List<Object?> args = const []]) =>
+      _state?._rpc.signal(method, args);
 
   /// Goes back in the web app's history.
   Future<void> goBack() async => _state?._channel?.invokeMethod<void>('goBack');
@@ -69,7 +74,8 @@ class InlayerView extends StatefulWidget {
   /// Path to open, for example `/items/123`. Changing it later navigates the page in place.
   final String path;
 
-  /// Functions the page can call. Names starting with `$` are fire-and-forget.
+  /// Functions the page can call, by plain name. The page can also send any of them as a `$` signal
+  /// (`$track` runs `track`), which drops the result.
   final Map<String, InlayerHandler> handlers;
 
   /// Rules for paths the web app doesn't own. Off-origin URLs default to `external`.
@@ -139,7 +145,7 @@ class _InlayerViewState extends State<InlayerView> {
       ..handlers = widget.handlers
       ..onCall = widget.onBridgeCall
       ..onWebError = widget.onWebError;
-    if (old.path != widget.path) _rpc.call(r'$inlayer:navigate', [widget.path]);
+    if (old.path != widget.path) _rpc.signal('inlayer:navigate', [widget.path]);
     if (old.media != widget.media) {
       _channel?.invokeMethod<void>('media', widget.media.name);
     }
