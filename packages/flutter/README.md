@@ -129,7 +129,8 @@ same origin counts as the page, since Android doesn't say which frame asked.
 On iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to the app's
 `Info.plist`. Without them WebKit gives the page no `navigator.mediaDevices` at all. Only the main
 frame is granted, and iOS's own permission dialog is the only one the user sees. WebKit keeps a
-grant for the rest of the page, so a stricter `media` value applies from the next page load.
+camera or microphone grant after it's given, across navigations, until the page is reloaded or the
+view goes away. A stricter `media` takes effect at the next reload. A refusal isn't kept.
 
 ### Back navigation
 

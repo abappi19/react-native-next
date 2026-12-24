@@ -1,7 +1,7 @@
 # iOS only: the camera policy (`media` on InlayerView). Runs on a simulator with the example
 # installed: `maestro test example/e2e/media-ios.yaml`. The simulator never shows iOS's camera
-# dialog, so `prompt` asking the user can only be checked on a device. WebKit keeps a grant for the
-# rest of the page, so each stricter case starts from a fresh launch.
+# dialog, so `prompt` asking the user can only be checked on a device. WebKit keeps a grant until the
+# page is reloaded or the view goes away, so each stricter case starts from a fresh launch.
 appId: dev.axonpack.inlayer.flutterexample
 ---
 # prompt (the default): granted, and the page gets the camera.
