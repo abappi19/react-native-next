@@ -201,6 +201,13 @@ Calls reject with an `InlayerError` whose `code` is one of:
 | `HANDLER_FAILED` | The handler threw. The message is the handler's.                              |
 | `VERSION`        | The page and the app speak different protocol versions.                       |
 
+## CORS
+
+The page's requests to your API carry the app origin: `inlayer://localhost` on iOS and
+`https://inlayer.localhost` on Android. Allow both, as exact strings, in the API's CORS rules. A rule
+that only allows hosts named `localhost` covers the iOS origin and not the Android one. See "CORS:
+origins your API must allow" in `spec/ROUTES.md`.
+
 ## Security
 
 - The bundle is served on its own origin. Pages from it can call the app, and nothing else can.

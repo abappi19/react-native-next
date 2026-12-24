@@ -212,6 +212,13 @@ a browser on iOS, where the page is served on a custom scheme:
 On both platforms, `getUserMedia` works when the host's media policy allows it. See "Secure context
 and device access" in `spec/ROUTES.md`.
 
+## CORS
+
+Requests to your API from the app carry `Origin: inlayer://localhost` on iOS and
+`Origin: https://inlayer.localhost` on Android. Add both to the API's allowed origins as exact strings.
+A rule that only allows hosts named `localhost` matches the iOS one and not the Android one. See "CORS:
+origins your API must allow" in `spec/ROUTES.md`.
+
 ## CLI
 
 ```

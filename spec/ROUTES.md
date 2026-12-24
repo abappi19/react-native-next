@@ -38,6 +38,18 @@ from outside the app.
   }
   ```
 
+## CORS: origins your API must allow
+
+A page calling an API on another host sends the app origin in its `Origin` header, the same as a
+browser would. The API's CORS rules must allow both origins, as exact strings:
+
+- `inlayer://localhost` (iOS)
+- `https://inlayer.localhost` (Android)
+
+Some servers allow `localhost` with a rule that matches the host name, such as `*://localhost`. That
+covers the iOS origin only, since the Android host is `inlayer.localhost`. In development, also allow
+the dev server's origin (for example `http://localhost:3000`) when the app loads `devServerUrl`.
+
 ## Secure context and device access
 
 What a page on the app origin gets, checked in Release builds of the example app (iOS 27.2 simulator,
