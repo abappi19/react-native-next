@@ -10,4 +10,5 @@ bun install
 dart run inlayer:bundle ../../../example/web/out
 flutter run
 maestro test e2e/bridge-and-routing.yaml
+maestro test e2e/media-android.yaml   # Android only
 ```

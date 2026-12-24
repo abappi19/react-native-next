@@ -1,3 +1,8 @@
+## Unreleased
+
+- `media` on `InlayerView` (`deny`, `prompt` or `grant`) answers the page's camera and microphone
+  requests on Android.
+
 ## 0.1.0
 
 - First release: `InlayerView` shows a web app's static build from Flutter assets on iOS and Android,

@@ -2,7 +2,7 @@
 library;
 
 export 'src/inlayer_view.dart'
-    show InlayerController, InlayerView, bundleOrigin;
+    show InlayerController, InlayerMediaPolicy, InlayerView, bundleOrigin;
 export 'src/route_rule.dart' show InlayerRoute, InlayerTarget;
 export 'src/rpc.dart'
     show InlayerBridgeCall, InlayerBridgeError, InlayerHandler, InlayerWebError;
