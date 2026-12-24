@@ -2,11 +2,12 @@ import { isInlayerBuild, VARIANT_EXTENSIONS } from "./consts/build.const.js";
 import { PLACEHOLDER } from "./consts/route.const.js";
 
 type WebpackConfig = { resolve?: { extensions?: string[] }; cache?: unknown };
+// Only the fields it touches, kept loose so Next's own `NextConfig` type passes.
 type NextConfig = {
-  images?: Record<string, unknown>;
-  turbopack?: { resolveExtensions?: string[] } & Record<string, unknown>;
+  images?: object;
+  turbopack?: { resolveExtensions?: string[] };
   webpack?: ((config: WebpackConfig, context: any) => WebpackConfig) | null;
-} & Record<string, unknown>;
+};
 
 // Next's own defaults, which `resolveExtensions` replaces rather than extends.
 const TURBOPACK_EXTENSIONS = [".tsx", ".ts", ".jsx", ".js", ".mjs", ".json"];
