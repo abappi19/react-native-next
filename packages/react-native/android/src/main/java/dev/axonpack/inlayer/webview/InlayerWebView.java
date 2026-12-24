@@ -69,6 +69,17 @@ public class InlayerWebView extends WebView implements LifecycleEventListener {
     protected boolean injectedJavaScriptBeforeContentLoadedForMainFrameOnly = true;
 
     protected boolean messagingEnabled = false;
+
+    /** The `mediaCapturePermissionGrantType` prop, for permission request handlers to read. */
+    protected @Nullable String mediaCapturePermissionGrantType;
+
+    public @Nullable String getMediaCapturePermissionGrantType() {
+        return mediaCapturePermissionGrantType;
+    }
+
+    public void setMediaCapturePermissionGrantType(@Nullable String value) {
+        mediaCapturePermissionGrantType = value;
+    }
     protected @Nullable
     String messagingModuleName;
     protected @Nullable

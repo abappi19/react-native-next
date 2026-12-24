@@ -10,6 +10,7 @@
 #import <React/RCTAutoInsetsProtocol.h>
 #import "InlayerWKProcessPoolManager.h"
 #import "InlayerWebViewSchemeHandlers.h"
+#import "InlayerWebViewMediaCaptureHandlers.h"
 #if !TARGET_OS_OSX
 #import <UIKit/UIKit.h>
 #else
@@ -1264,6 +1265,11 @@ RCTAutoInsetsProtocol>
                         initiatedByFrame:(WKFrameInfo *)frame
                                     type:(WKMediaCaptureType)type
                          decisionHandler:(void (^)(WKPermissionDecision decision))decisionHandler {
+  NSNumber *handled = [InlayerWebViewMediaCaptureHandlers handle:self origin:origin frame:frame type:type];
+  if (handled != nil) {
+    decisionHandler((WKPermissionDecision)handled.integerValue);
+    return;
+  }
   if (_mediaCapturePermissionGrantType == InlayerWebViewPermissionGrantType_GrantIfSameHost_ElsePrompt || _mediaCapturePermissionGrantType == InlayerWebViewPermissionGrantType_GrantIfSameHost_ElseDeny) {
     if ([origin.host isEqualToString:webView.URL.host]) {
       decisionHandler(WKPermissionDecisionGrant);

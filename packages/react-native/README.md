@@ -60,6 +60,9 @@ At `expo prebuild` the plugin:
   `inlayer build`;
 - declares `android.permission.INTERNET`, without which Android's web view fails every load with
   `ERR_CACHE_MISS`;
+- adds `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to the iOS `Info.plist`, so the
+  page can call `getUserMedia`. Set the plugin's `cameraUsage` and `microphoneUsage` options to
+  change the text, or `media: "deny"` to leave both out. Values the app already sets are kept;
 - makes sure the Android Gradle plugin's `ignoreAssetsPattern` doesn't skip folders starting with
   `_`, so `_inlayer/` and `_next/` reach the APK. An app's own pattern is kept, minus its `<dir>_*`
   entry.
@@ -73,6 +76,8 @@ Do the same by hand:
 - Copy the web build to `android/app/src/main/assets/inlayer-www` and add it to the iOS app target as
   a folder reference named `inlayer-www`. Rename `*.inlayer.html` files to `*.html`.
 - Declare `android.permission.INTERNET`.
+- For `getUserMedia` on iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to
+  `Info.plist`.
 - In `android/app/build.gradle`, set a pattern without `<dir>_*`:
 
   ```groovy
@@ -145,7 +150,8 @@ or in `useMemo`, and pass it to one `InlayerView`.
 ### `InlayerView` props
 
 `InlayerView` takes the web view props (the same as react-native-webview's) except `source`,
-`onMessage`, `originWhitelist` and `injectedJavaScriptBeforeContentLoaded`, plus:
+`onMessage`, `originWhitelist`, `injectedJavaScriptBeforeContentLoaded` and
+`mediaCapturePermissionGrantType`, plus:
 
 | Prop            | Type                                                           | What it does                                                                                             |
 | --------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -154,6 +160,14 @@ or in `useMemo`, and pass it to one `InlayerView`.
 | `routes`        | `{ match: RegExp; target: "web" \| "native" \| "external" }[]` | Rules for paths the web app doesn't own, checked in order.                                               |
 | `onNativeRoute` | `(path) => void`                                               | Called when a `native` rule matches.                                                                     |
 | `devServerUrl`  | `string`                                                       | In development builds, loads a dev server instead of the bundle, for example `http://localhost:3000`.    |
+| `media`         | `"deny" \| "prompt" \| "grant"`                                | How the page's camera and microphone requests are answered. Default `prompt`.                            |
+
+`media` answers `getUserMedia` for the app origin only (on iOS, the main frame only). `deny` refuses
+every request. `prompt` lets the system ask for a permission the app doesn't hold yet, then grants it
+if the user allows it. `grant` grants what the app already holds, without asking. On Android, declare
+`android.permission.CAMERA` and `android.permission.RECORD_AUDIO` for what you grant. On iOS, the page
+only gets `navigator.mediaDevices` when `Info.plist` has `NSCameraUsageDescription` and
+`NSMicrophoneUsageDescription`, which the config plugin adds.
 
 The ref has `goBack()`, `reload()` and `navigate(path)`. `navigate` moves the page in place like a new
 `path` prop, and also works when the path is the same as before. `allowsBackForwardNavigationGestures` is on by default.

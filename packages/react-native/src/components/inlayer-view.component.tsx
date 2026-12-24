@@ -22,7 +22,7 @@ const WebView = VendoredWebView as unknown as ComponentType<
 
 /** Shows the bundled web app (or a dev server) and connects it to the app through `bridge`. */
 export const InlayerView = forwardRef<InlayerViewRef, InlayerViewProps>(function InlayerView(
-  { path = "/", bridge, routes, onNativeRoute, devServerUrl, ...props },
+  { path = "/", bridge, routes, onNativeRoute, media = "prompt", devServerUrl, ...props },
   ref,
 ) {
   const webView = useRef<WebViewHandle>(null);
@@ -73,6 +73,8 @@ export const InlayerView = forwardRef<InlayerViewRef, InlayerViewProps>(function
       source={{ uri: initialUri }}
       originWhitelist={[`${origin}*`]}
       injectedJavaScriptBeforeContentLoaded={TRANSPORT_SCRIPT}
+      // Read by the media handlers in InlayerPackage (Android) and InlayerSchemeSetup (iOS).
+      mediaCapturePermissionGrantType={media}
       onMessage={(event: WebViewMessageEvent) => {
         const { data, url } = event.nativeEvent;
         if (data === LOAD_MARKER) {

@@ -10,7 +10,8 @@
       "bundleIdentifier": "dev.axonpack.inlayer.example"
     },
     "android": {
-      "package": "dev.axonpack.inlayer.example"
+      "package": "dev.axonpack.inlayer.example",
+      "permissions": ["android.permission.CAMERA"]
     },
     "plugins": [
       [
