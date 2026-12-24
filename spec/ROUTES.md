@@ -38,25 +38,38 @@ from outside the app.
   }
   ```
 
+## CORS: origins your API must allow
+
+A page calling an API on another host sends the app origin in its `Origin` header, the same as a
+browser would. The API's CORS rules must allow both origins, as exact strings:
+
+- `inlayer://localhost` (iOS)
+- `https://inlayer.localhost` (Android)
+
+Some servers allow `localhost` with a rule that matches the host name, such as `*://localhost`. That
+covers the iOS origin only, since the Android host is `inlayer.localhost`. In development, also allow
+the dev server's origin (for example `http://localhost:3000`) when the app loads `devServerUrl`.
+
 ## Secure context and device access
 
 What a page on the app origin gets, checked in Release builds of the example app (iOS 27.2 simulator,
 Android API 37 emulator):
 
-| Check                                          | iOS, `inlayer://localhost`                                                                    | Android, `https://inlayer.localhost`        |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `window.isSecureContext`                       | `true`                                                                                        | `true`                                      |
-| `crypto.subtle`                                | works                                                                                         | works                                       |
-| `document.cookie`, plain and `Secure`          | dropped: writes are ignored, reads `""`                                                       | both work                                   |
-| `navigator.mediaDevices` (`getUserMedia`)      | present with the camera and microphone usage keys (below); the host's media policy answers it | present; the host's media policy answers it |
-| `<input type="file" accept="image/*" capture>` | opens the photo and file picker                                                               | opens the camera app                        |
+| Check                                          | iOS, `inlayer://localhost`                                                                                                    | Android, `https://inlayer.localhost`        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `window.isSecureContext`                       | `true`                                                                                                                        | `true`                                      |
+| `crypto.subtle`                                | works                                                                                                                         | works                                       |
+| `document.cookie`, plain and `Secure`          | dropped: writes are ignored, reads `""`                                                                                       | both work                                   |
+| `navigator.mediaDevices` (`getUserMedia`)      | present when the app declares the usage keys (below), and WebKit may hide it without them; the host's media policy answers it | present; the host's media policy answers it |
+| `<input type="file" accept="image/*" capture>` | opens the photo and file picker                                                                                               | opens the camera app                        |
 
 - Cookies on iOS: WebKit keeps no cookies for a custom scheme. Keep state in `localStorage` or
   `IndexedDB`, or ask the app over RPC.
-- Camera and microphone on iOS: WebKit exposes `navigator.mediaDevices` on the custom scheme only
-  when the app's `Info.plist` has `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`.
-  Without them `getUserMedia` is missing, and the page can still take a photo with the file input or
-  call an RPC method such as `native.takePhoto()` that the app implements. With them, the host
+- Camera and microphone on iOS: add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`
+  to the app's `Info.plist` before the page uses them. iOS refuses real capture without them, and
+  WebKit may hide `navigator.mediaDevices` (it did in our React Native example). Without
+  `getUserMedia`, the page can still take a photo with the file input or call an RPC method such as
+  `native.takePhoto()` that the app implements. With the keys, the host
   answers `WKUIDelegate`'s `requestMediaCapturePermissionFor` with `InlayerMedia.decide` from the
   core. It grants only to the app origin in the main frame, and WebKit's own per-site prompt never
   shows:

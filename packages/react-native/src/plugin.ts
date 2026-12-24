@@ -5,6 +5,7 @@ import {
   IOSConfig,
   withAppBuildGradle,
   withDangerousMod,
+  withInfoPlist,
   withXcodeProject,
 } from "expo/config-plugins";
 import type { ConfigPlugin } from "expo/config-plugins";
@@ -15,13 +16,32 @@ import { copyWeb } from "./utils/copy-web.util";
 type Options = {
   /** The web export, relative to the Expo project, for example `../web/out`. */
   webDir: string;
+  /** Set to `deny` when every `InlayerView` uses `media="deny"`, to leave out the iOS usage keys. */
+  media?: "deny" | "prompt" | "grant";
+  /** iOS camera usage text, shown in the permission dialog. */
+  cameraUsage?: string;
+  /** iOS microphone usage text, shown in the permission dialog. */
+  microphoneUsage?: string;
 };
 
 // AGP's default without `<dir>_*`, which would drop `_inlayer/` and `_next/` from the APK.
 const IGNORE_ASSETS = "!.svn:!.cvs:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~";
 
 /** Copies the exported web app into the native projects at prebuild. */
-const withInlayer: ConfigPlugin<Options> = (config, { webDir }) => {
+const withInlayer: ConfigPlugin<Options> = (
+  config,
+  { webDir, media, cameraUsage, microphoneUsage },
+) => {
+  // WebKit exposes `getUserMedia` only when these keys exist. An app's own text wins.
+  if (media !== "deny") {
+    config = withInfoPlist(config, (mod) => {
+      mod.modResults.NSCameraUsageDescription ??=
+        cameraUsage ?? "The app's web pages can use the camera.";
+      mod.modResults.NSMicrophoneUsageDescription ??=
+        microphoneUsage ?? "The app's web pages can use the microphone.";
+      return mod;
+    });
+  }
   // The web view fails every load without it, intercepted ones included.
   config = AndroidConfig.Permissions.withPermissions(config, ["android.permission.INTERNET"]);
   config = withAppBuildGradle(config, (mod) => {

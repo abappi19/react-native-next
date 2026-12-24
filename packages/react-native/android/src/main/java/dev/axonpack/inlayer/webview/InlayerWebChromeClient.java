@@ -141,6 +141,7 @@ public class InlayerWebChromeClient extends WebChromeClient implements Lifecycle
 
     @Override
     public void onPermissionRequest(final PermissionRequest request) {
+        if (InlayerWebViewPermissionRequestHandlers.handle(mWebView, request)) return;
 
         grantedPermissions = new ArrayList<>();
 

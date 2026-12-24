@@ -34,9 +34,9 @@ npm install @inlayer/react-native @inlayer/web
 
 The package brings its own web view: a copy of
 [react-native-webview](https://github.com/react-native-webview/react-native-webview) under its own
-names, with two small native hooks that serve the bundled files. An app that also uses
-react-native-webview keeps working, because the two share no class, package or component name. What
-was copied and renamed is in [`notes/fork-changes.md`](notes/fork-changes.md), and the license in
+names, with a few small native hooks that serve the bundled files and answer camera requests. An app
+that also uses react-native-webview keeps working, because the two share no class, package or
+component name. What was copied and changed is in [`VENDORED.md`](VENDORED.md), and the license in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Bundle the web build
@@ -60,6 +60,9 @@ At `expo prebuild` the plugin:
   `inlayer build`;
 - declares `android.permission.INTERNET`, without which Android's web view fails every load with
   `ERR_CACHE_MISS`;
+- adds `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to the iOS `Info.plist`, so the
+  page can call `getUserMedia`. Set the plugin's `cameraUsage` and `microphoneUsage` options to
+  change the text, or `media: "deny"` to leave both out. Values the app already sets are kept;
 - makes sure the Android Gradle plugin's `ignoreAssetsPattern` doesn't skip folders starting with
   `_`, so `_inlayer/` and `_next/` reach the APK. An app's own pattern is kept, minus its `<dir>_*`
   entry.
@@ -73,6 +76,8 @@ Do the same by hand:
 - Copy the web build to `android/app/src/main/assets/inlayer-www` and add it to the iOS app target as
   a folder reference named `inlayer-www`. Rename `*.inlayer.html` files to `*.html`.
 - Declare `android.permission.INTERNET`.
+- For `getUserMedia` on iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to
+  `Info.plist`.
 - In `android/app/build.gradle`, set a pattern without `<dir>_*`:
 
   ```groovy
@@ -145,7 +150,7 @@ or in `useMemo`, and pass it to one `InlayerView`.
 ### `InlayerView` props
 
 `InlayerView` takes the web view props (the same as react-native-webview's) except `source`,
-`onMessage`, `originWhitelist` and `injectedJavaScriptBeforeContentLoaded`, plus:
+`originWhitelist` and `mediaCapturePermissionGrantType`, plus:
 
 | Prop            | Type                                                           | What it does                                                                                             |
 | --------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -154,6 +159,18 @@ or in `useMemo`, and pass it to one `InlayerView`.
 | `routes`        | `{ match: RegExp; target: "web" \| "native" \| "external" }[]` | Rules for paths the web app doesn't own, checked in order.                                               |
 | `onNativeRoute` | `(path) => void`                                               | Called when a `native` rule matches.                                                                     |
 | `devServerUrl`  | `string`                                                       | In development builds, loads a dev server instead of the bundle, for example `http://localhost:3000`.    |
+| `media`         | `"deny" \| "prompt" \| "grant"`                                | How the page's camera and microphone requests are answered. Default `prompt`.                            |
+
+`media` answers `getUserMedia` for the app origin only (on iOS, the main frame only). `deny` refuses
+every request. `prompt` lets the system ask for a permission the app doesn't hold yet, then grants it
+if the user allows it. `grant` grants what the app already holds, without asking. On Android, declare
+`android.permission.CAMERA` and `android.permission.RECORD_AUDIO` for what you grant. On iOS, the app needs
+`NSCameraUsageDescription` and `NSMicrophoneUsageDescription` (the config plugin adds them), and
+without them WebKit may hide `navigator.mediaDevices`.
+
+`injectedJavaScriptBeforeContentLoaded` runs after inlayer's own script, so the bridge is set up
+first. `onMessage` gets only messages that aren't the bridge's, for example from a devtools script
+you inject.
 
 The ref has `goBack()`, `reload()` and `navigate(path)`. `navigate` moves the page in place like a new
 `path` prop, and also works when the path is the same as before. `allowsBackForwardNavigationGestures` is on by default.
@@ -183,6 +200,13 @@ Calls reject with an `InlayerError` whose `code` is one of:
 | `TIMEOUT`        | No reply within `timeoutMs`.                                                  |
 | `HANDLER_FAILED` | The handler threw. The message is the handler's.                              |
 | `VERSION`        | The page and the app speak different protocol versions.                       |
+
+## CORS
+
+The page's requests to your API carry the app origin: `inlayer://localhost` on iOS and
+`https://inlayer.localhost` on Android. Allow both, as exact strings, in the API's CORS rules. A rule
+that only allows hosts named `localhost` covers the iOS origin and not the Android one. See "CORS:
+origins your API must allow" in `spec/ROUTES.md`.
 
 ## Security
 

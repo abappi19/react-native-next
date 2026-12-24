@@ -2,7 +2,7 @@
 
 ## react-native-webview
 
-The web view in `src/webview`, `ios/webview` and `android/src/main/java/dev/axonpack/inlayer/webview` is copied from [react-native-webview](https://github.com/react-native-webview/react-native-webview) 17.2.0 (upstream commit `d739834`), through the fork [abappi19/react-native-webview](https://github.com/abappi19/react-native-webview) at commit `c07d9b9`, with its global names renamed. See `notes/fork-changes.md`.
+The web view in `src/webview`, `ios/webview` and `android/src/main/java/dev/axonpack/inlayer/webview` is copied from [react-native-webview](https://github.com/react-native-webview/react-native-webview) 17.2.0 (upstream commit `d739834`), with its global names renamed and a few native hooks added. See `VENDORED.md`.
 
 ```
 MIT License

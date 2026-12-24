@@ -200,8 +200,9 @@ The page runs in a secure context on both platforms, so `crypto.subtle` works. T
 a browser on iOS, where the page is served on a custom scheme:
 
 - There are no cookies. Keep state in `localStorage` or `IndexedDB`, or ask the app.
-- `navigator.mediaDevices` exists only when the app's `Info.plist` has `NSCameraUsageDescription` and
-  `NSMicrophoneUsageDescription`. Without them, take photos with
+- The app needs `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` in its `Info.plist`
+  before the page uses the camera or microphone, and without them WebKit may hide
+  `navigator.mediaDevices`. Without `getUserMedia`, take photos with
   `<input type="file" accept="image/*" capture>`, or add a method to the contract that the app
   implements with its own camera code:
 
@@ -211,6 +212,13 @@ a browser on iOS, where the page is served on a custom scheme:
 
 On both platforms, `getUserMedia` works when the host's media policy allows it. See "Secure context
 and device access" in `spec/ROUTES.md`.
+
+## CORS
+
+Requests to your API from the app carry `Origin: inlayer://localhost` on iOS and
+`Origin: https://inlayer.localhost` on Android. Add both to the API's allowed origins as exact strings.
+A rule that only allows hosts named `localhost` matches the iOS one and not the Android one. See "CORS:
+origins your API must allow" in `spec/ROUTES.md`.
 
 ## CLI
 

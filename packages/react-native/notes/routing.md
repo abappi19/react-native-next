@@ -15,6 +15,7 @@ Serving the web build and resolving every path to the right file.
 - [x] The ref's `navigate(path)` moves the page in place, even to the same path again
 - [x] Android back and the ref's `goBack` walk the web history; the iOS swipe-back gesture is on
 - [x] Rules send paths to a native screen or the system browser
+- [x] `media` answers the page's camera and microphone requests on iOS and Android (`deny`, `prompt`, `grant`); the config plugin adds the iOS usage keys
 - [ ] Downloaded web bundles that replace the bundled one (planned for v2)
 
 ## What the design turns on

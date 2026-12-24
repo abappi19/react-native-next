@@ -759,7 +759,9 @@ open class InlayerWebViewManager : ViewGroupManager<InlayerWebViewWrapper>(),
 
     override fun setHasOnFileDownload(view: InlayerWebViewWrapper, value: Boolean) {}
 
-    override fun setMediaCapturePermissionGrantType(view: InlayerWebViewWrapper, value: String?) {}
+    override fun setMediaCapturePermissionGrantType(view: InlayerWebViewWrapper, value: String?) {
+        view.webView.mediaCapturePermissionGrantType = value
+    }
 
     override fun setFraudulentWebsiteWarningEnabled(view: InlayerWebViewWrapper, value: Boolean) {}
     /* !iOS PROPS - not implemented here */
