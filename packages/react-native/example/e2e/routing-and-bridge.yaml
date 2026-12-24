@@ -1,0 +1,106 @@
+# Runs on an iOS simulator or Android emulator with a Release build installed:
+# `maestro test e2e/routing-and-bridge.yaml`
+appId: dev.axonpack.inlayer.example
+---
+# iOS asks before opening a link from outside the app; confirm-open.yaml answers it.
+# Cold start from a deep link into a dynamic App Router route.
+- stopApp
+- openLink: inlayerexample://items/42
+- runFlow:
+    when:
+      platform: iOS
+    file: confirm-open.yaml
+- assertVisible: "Item 42"
+- assertVisible: "/items/42"
+
+# Client-side navigation to the next value of the same route.
+- tapOn: "Next item"
+- assertVisible: "Item 43"
+
+# A full reload on the sub-path loads the same page again.
+- tapOn: "Reload page"
+- assertVisible: "Item 43"
+
+# Native back (the ref's goBack) walks the web history, and so does Android's back button.
+# Simulated edge swipes don't start WebKit's swipe-back gesture, so the swipe is checked by hand.
+- tapOn: "Back"
+- assertVisible: "Item 42"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Next item"
+      - assertVisible: "Item 43"
+      - back
+      - assertVisible: "Item 42"
+
+# A deep link while running moves the page in place.
+- openLink: inlayerexample://docs/getting/started
+- runFlow:
+    when:
+      platform: iOS
+    file: confirm-open.yaml
+- assertVisible: '{"slug":["getting","started"]}'
+
+# Optional catch-all, empty and filled, and the Pages Router.
+- openLink: inlayerexample://shop
+- runFlow:
+    when:
+      platform: iOS
+    file: confirm-open.yaml
+- assertVisible: "{}"
+- openLink: inlayerexample://shop/x/y
+- runFlow:
+    when:
+      platform: iOS
+    file: confirm-open.yaml
+- assertVisible: '{"opt":["x","y"]}'
+- openLink: inlayerexample://legacy/7
+- runFlow:
+    when:
+      platform: iOS
+    file: confirm-open.yaml
+- assertVisible: "Legacy 7"
+
+# A missing page gets the 404 page.
+- openLink: inlayerexample://nope
+- runFlow:
+    when:
+      platform: iOS
+    file: confirm-open.yaml
+- assertVisible: "This page could not be found."
+
+# A native call through the bridge, answered from a native alert.
+- openLink: inlayerexample://
+- runFlow:
+    when:
+      platform: iOS
+    file: confirm-open.yaml
+- assertVisible: "Running on: .*"
+- tapOn: "Ask native"
+- tapOn: "(?i)yes"
+- assertVisible: "Ask native (answer: yes)"
+
+# A path a `native` rule claims opens the native screen instead of loading.
+- tapOn: "Native screen"
+- assertVisible: "/native-only/scanner"
+- tapOn: "(?i)ok"
+- assertVisible: "Running on: .*"
+
+# The page calls a $ method in the app; the app counts it.
+- tapOn: "Track"
+- assertVisible: "tracked: 1"
+
+# The app calls the page and gets its answer, then sends the page a $ call.
+- tapOn: "Cart count"
+- assertVisible: "cart: 3"
+- tapOn: "Banner"
+- assertVisible: "Hello from the app"
+
+# The ref's navigate moves the page in place, and again to the same path after going back.
+- tapOn: "Shop"
+- assertVisible: "{}"
+- tapOn: "Back"
+- assertVisible: "Running on: .*"
+- tapOn: "Shop"
+- assertVisible: "{}"

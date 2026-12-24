@@ -11,3 +11,10 @@ local.properties
 example/web/.next/
 example/web/out/
 example/web/next-env.d.ts
+# The React Native example's generated native projects
+packages/react-native/example/ios/
+packages/react-native/example/android/
+packages/react-native/example/.expo/
+# Copied from native/ by packages/react-native/scripts/copy-native-core.sh
+packages/react-native/ios/core/
+packages/react-native/android/core/
