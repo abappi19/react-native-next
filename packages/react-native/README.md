@@ -164,9 +164,9 @@ or in `useMemo`, and pass it to one `InlayerView`.
 `media` answers `getUserMedia` for the app origin only (on iOS, the main frame only). `deny` refuses
 every request. `prompt` lets the system ask for a permission the app doesn't hold yet, then grants it
 if the user allows it. `grant` grants what the app already holds, without asking. On Android, declare
-`android.permission.CAMERA` and `android.permission.RECORD_AUDIO` for what you grant. On iOS, the page
-only gets `navigator.mediaDevices` when `Info.plist` has `NSCameraUsageDescription` and
-`NSMicrophoneUsageDescription`, which the config plugin adds.
+`android.permission.CAMERA` and `android.permission.RECORD_AUDIO` for what you grant. On iOS, the app needs
+`NSCameraUsageDescription` and `NSMicrophoneUsageDescription` (the config plugin adds them), and
+without them WebKit may hide `navigator.mediaDevices`.
 
 `injectedJavaScriptBeforeContentLoaded` runs after inlayer's own script, so the bridge is set up
 first. `onMessage` gets only messages that aren't the bridge's, for example from a devtools script

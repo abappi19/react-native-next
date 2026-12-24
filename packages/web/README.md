@@ -200,8 +200,9 @@ The page runs in a secure context on both platforms, so `crypto.subtle` works. T
 a browser on iOS, where the page is served on a custom scheme:
 
 - There are no cookies. Keep state in `localStorage` or `IndexedDB`, or ask the app.
-- `navigator.mediaDevices` exists only when the app's `Info.plist` has `NSCameraUsageDescription` and
-  `NSMicrophoneUsageDescription`. Without them, take photos with
+- The app needs `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` in its `Info.plist`
+  before the page uses the camera or microphone, and without them WebKit may hide
+  `navigator.mediaDevices`. Without `getUserMedia`, take photos with
   `<input type="file" accept="image/*" capture>`, or add a method to the contract that the app
   implements with its own camera code:
 
