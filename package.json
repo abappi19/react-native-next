@@ -14,7 +14,9 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "changeset": "changeset",
-    "prepare": "bun run build"
+    "prepare": "bun run build",
+    "version-packages": "changeset version && bun install",
+    "release": "scripts/release.sh"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
