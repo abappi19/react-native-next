@@ -57,7 +57,7 @@ InlayerView(
   controller: controller,
   handlers: {
     'getPlatform': (args) => Platform.operatingSystem,
-    r'$track': (args) => analytics.log(args.first as String),
+    'track': (args) => analytics.log(args.first as String),
   },
   routes: [InlayerRoute(RegExp(r'^/native-only/'), InlayerTarget.native)],
   onNativeRoute: (path) => Navigator.of(context).pushNamed(path),
@@ -78,8 +78,8 @@ InlayerView(
 | `devServerUrl`  | `String?`                           | In debug builds, loads this dev server instead of the bundle. Release builds ignore it.                        |
 | `media`         | `InlayerMediaPolicy`                | Camera and microphone for the page: `deny`, `prompt` (default) or `grant`. See below.                          |
 
-Handler names starting with `$` are fire-and-forget: the page doesn't wait, and the return value is
-dropped. To fail a call with your own message, throw `InlayerBridgeError('HANDLER_FAILED', 'message')`.
+Handlers use plain names. The page can call any of them without waiting by adding `$` (`$track`
+runs the `track` handler), and then the return value and any error are dropped. To fail a call with your own message, throw `InlayerBridgeError('HANDLER_FAILED', 'message')`.
 Anything else a handler throws reaches the page as `HANDLER_FAILED` with the error's `toString()`.
 
 In debug builds, when the export has `_inlayer/contract.json`, the view prints a line for each
@@ -90,10 +90,12 @@ method the contract lists that `handlers` lacks, and for each handler the contra
 | Method                 | What it does                                                                                                     |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `call(method, [args])` | Calls a `web` method of the page and completes with its result. Calls wait until the page has loaded its bridge. |
+| `send(method, [args])` | Sends a `web` method to the page without waiting (a `$` signal). Its result and errors are dropped.              |
 | `goBack()`             | Goes back in the web app's history.                                                                              |
 | `reload()`             | Reloads the page.                                                                                                |
 
-A `$` method completes with `null` at once. Other calls fail with an `InlayerBridgeError` whose `code`
+Pass plain names to both: `send('showBanner', ['Saved'])` reaches the page's `showBanner` handler.
+Calls fail with an `InlayerBridgeError` whose `code`
 is `UNKNOWN_METHOD`, `HANDLER_FAILED`, `VERSION` or `TIMEOUT` (no answer in 30 seconds), or
 `UNAVAILABLE` when no `InlayerView` uses the controller.
 
@@ -162,7 +164,7 @@ checks it on an iOS simulator and an Android emulator.
 | `flutter test`                                     | The bridge protocol against `spec/fixtures/rpc.json`, routing rules, the contract check and the bundle step         |
 | `maestro test example/e2e/media-android.yaml`      | Android only: `prompt` with the user allowing, `deny` while the app holds `CAMERA`, and `grant` with and without it |
 | `maestro test example/e2e/media-ios.yaml`          | iOS only: `prompt`, `deny` while the app holds the camera permission, and `grant` with and without it               |
-| `maestro test example/e2e/bridge-and-routing.yaml` | Calls both ways, `$` methods, each kind of route, reloads, back, a new `path` and a native rule, in the example app |
+| `maestro test example/e2e/bridge-and-routing.yaml` | Calls both ways, `$` signals, each kind of route, reloads, back, a new `path` and a native rule, in the example app |
 
 The route resolver and the transport live in the shared native core (`native/` in the repo) and are
 tested there.

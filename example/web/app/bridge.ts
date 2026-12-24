@@ -7,6 +7,6 @@ import { setBanner } from "./banner";
 export const bridge = inlayer<AppBridge>({
   web: {
     cartCount: async () => 3,
-    $showBanner: (text) => setBanner(text),
+    showBanner: (text) => setBanner(text),
   },
 });

@@ -26,19 +26,20 @@ import type { InlayerContract } from "@inlayer/web";
 export type AppBridge = InlayerContract<{
   native: {
     getUser(id: string): Promise<{ name: string }>;
-    $track(event: string): void;
+    track(event: string): Promise<void>;
   };
   web: {
     cartCount(): Promise<number>;
-    $showBanner(text: string): void;
+    showBanner(text: string): Promise<void>;
   };
 }>;
 ```
 
-`native` runs in the app and `web` runs in the page. A method whose name starts with `$` sends and
-doesn't wait: it returns `void`, gets no reply and never times out. Every other method returns a
-promise. The type checker rejects a `$` method that returns a value and any other method that
-doesn't return a promise.
+`native` runs in the app and `web` runs in the page. Every method returns a promise, and the type
+checker rejects one that doesn't. You never declare a `$` method, because the caller gets a `$` twin of
+every method. `bridge.native.getUser("42")` waits for the answer, and `bridge.native.$getUser("42")`
+sends the same call without waiting. A `$` call returns `void`, gets no reply (not even an error) and
+never times out. A contract key that starts with `$` is a type error.
 
 ## Connect the page
 
@@ -49,7 +50,7 @@ In the same `bridge.ts`, call `inlayer` with the page's handlers and export the 
 export const bridge = inlayer<AppBridge>({
   web: {
     cartCount: async () => cart.length,
-    $showBanner: (text) => showBanner(text),
+    showBanner: (text) => showBanner(text),
   },
 });
 ```
@@ -214,12 +215,12 @@ The rest of the code imports `./storage` and never the package.
 
 ### Events from the app
 
-For events the app pushes to the page (battery level, push messages), add one `$` method to `web`
-and fan it out in the page:
+For events the app pushes to the page (battery level, push messages), add one method to `web` and fan
+it out in the page:
 
 ```ts
 // bridge.ts
-web: { $event(name: string, data: unknown): void }
+web: { event(name: string, data: unknown): Promise<void> }
 
 // events.ts
 const listeners = new Map<string, Set<(data: unknown) => void>>();
@@ -230,11 +231,12 @@ export function on(name: string, listener: (data: unknown) => void) {
   return () => void set.delete(listener);
 }
 
-export const $event = (name: string, data: unknown) =>
+export const event = (name: string, data: unknown) =>
   listeners.get(name)?.forEach((listener) => listener(data));
 ```
 
-Pass `$event` in `web` when you call `inlayer`, and the app sends with `bridge.web.$event("battery", 80)`.
+Pass `event` in `web` when you call `inlayer`, and the app sends with `bridge.web.$event("battery", 80)`,
+which doesn't wait for the page.
 `on` returns a function that removes the listener, so it can be an effect's cleanup:
 `useEffect(() => on("battery", setLevel), [])`.
 
