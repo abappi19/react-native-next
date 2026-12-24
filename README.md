@@ -33,6 +33,15 @@ bun run format
 used. The native tests are `xcrun swift test` in `native/ios` and `./gradlew testDebugUnitTest` in
 `native/android`. The Flutter package runs `flutter test` and `dart analyze` in `packages/flutter`.
 
+## Releasing
+
+Add a changeset with `bun run changeset` for each change a user can see. When changesets reach
+`main`, the release workflow opens a "Version Packages" PR that bumps the versions, writes the
+changelogs and updates `bun.lock`. Merging that PR publishes each package whose new version isn't on
+npm yet, `@inlayer/web` first. npm accepts the upload through trusted publishing for
+`.github/workflows/release.yml`, so the repository holds no npm token. `DRY_RUN=1 bun run release`
+packs both packages and runs `npm publish --dry-run` without tagging anything.
+
 ## License
 
 MIT
