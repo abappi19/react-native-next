@@ -18,7 +18,8 @@ enum InlayerMediaPolicy {
   /// Every request is refused.
   deny,
 
-  /// Missing `CAMERA` or `RECORD_AUDIO` permissions are requested, then granted if the user allows.
+  /// Granted, and the system asks for a permission the app doesn't hold yet: on Android missing
+  /// `CAMERA` or `RECORD_AUDIO` permissions are requested, on iOS the system dialog shows.
   prompt,
 
   /// Granted when the app already holds the permission, with no prompt.
@@ -89,7 +90,7 @@ class InlayerView extends StatefulWidget {
   /// bundle. Ignored in release builds.
   final String? devServerUrl;
 
-  /// What the page may do with the camera and microphone on Android. iOS ignores it.
+  /// What the page may do with the camera and microphone.
   final InlayerMediaPolicy media;
 
   @override

@@ -35,9 +35,10 @@ public final class InlayerPlugin: NSObject, FlutterPlugin {
 
 /// A `WKWebView` that serves the export through the core's scheme handler and carries the bridge
 /// transport. The protocol itself runs in Dart.
-final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDelegate {
+final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDelegate, WKUIDelegate {
   private let webView: WKWebView
   private let channel: FlutterMethodChannel
+  private var media: InlayerMediaPolicy
   private var bridge: InlayerBridge?
   private var canGoBack: NSKeyValueObservation?
 
@@ -48,6 +49,7 @@ final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDele
     webView = WKWebView(frame: frame, configuration: configuration)
     webView.allowsBackForwardNavigationGestures = true
     channel = FlutterMethodChannel(name: "inlayer/view_\(id)", binaryMessenger: messenger)
+    media = mediaPolicy(args["media"])
     super.init()
 
     let origin = args["origin"] as? String ?? InlayerSchemeHandler.origin
@@ -57,6 +59,7 @@ final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDele
       self?.channel.invokeMethod("pageStarted", arguments: nil)
     }
     webView.navigationDelegate = self
+    webView.uiDelegate = self
     canGoBack = webView.observe(\.canGoBack) { [weak self] webView, _ in
       self?.channel.invokeMethod("canGoBack", arguments: webView.canGoBack)
     }
@@ -65,6 +68,7 @@ final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDele
       case "send": self?.bridge?.send(call.arguments as? String ?? "")
       case "goBack": self?.webView.goBack()
       case "reload": self?.webView.reload()
+      case "media": self?.media = mediaPolicy(call.arguments)
       case "load":
         if let url = (call.arguments as? String).flatMap(URL.init(string:)) { self?.webView.load(URLRequest(url: url)) }
       default: return result(FlutterMethodNotImplemented)
@@ -99,5 +103,22 @@ final class InlayerPlatformView: NSObject, FlutterPlatformView, WKNavigationDele
       default: decisionHandler(.cancel)
       }
     }
+  }
+
+  func webView(
+    _ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+    initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+    decisionHandler: @escaping (WKPermissionDecision) -> Void
+  ) {
+    decisionHandler(InlayerMedia.decide(policy: media, origin: origin, frame: frame, type: type))
+  }
+}
+
+/// The `InlayerMediaPolicy` named by Dart's `media` value, `prompt` when it names none.
+private func mediaPolicy(_ name: Any?) -> InlayerMediaPolicy {
+  switch name as? String {
+  case "deny": .deny
+  case "grant": .grant
+  default: .prompt
   }
 }

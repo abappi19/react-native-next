@@ -7,30 +7,51 @@ import 'package:inlayer/inlayer.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('passes the media policy to the Android view, and changes to it', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    final calls = <MethodCall>[];
-    // Stands in for the engine, so the view gets created and opens its channel.
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform_views,
-      (call) async => call.method == 'create' ? 0 : null,
-    );
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('inlayer/view_0'),
-      (call) async => calls.add(call),
-    );
+  for (final (platform, origin) in [
+    (TargetPlatform.android, 'https://inlayer.localhost'),
+    (TargetPlatform.iOS, 'inlayer://localhost'),
+  ]) {
+    testWidgets(
+      'passes the media policy to the ${platform.name} view, and changes to it',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final calls = <MethodCall>[];
+        final messenger = tester.binding.defaultBinaryMessenger;
+        // Stands in for the engine, so the view gets created and opens its channel.
+        messenger.setMockMethodCallHandler(SystemChannels.platform_views, (
+          call,
+        ) async {
+          if (call.method != 'create') return null;
+          final id = (call.arguments as Map)['id'];
+          messenger.setMockMethodCallHandler(
+            MethodChannel('inlayer/view_$id'),
+            (call) async => calls.add(call),
+          );
+          return id;
+        });
 
-    Widget view(InlayerMediaPolicy? media) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: media == null ? const InlayerView() : InlayerView(media: media),
-    );
-    await tester.pumpWidget(view(null));
-    await tester.pump();
-    final android = tester.widget<AndroidView>(find.byType(AndroidView));
-    expect(android.creationParams, {'origin': 'https://inlayer.localhost', 'media': 'prompt'});
+        Widget view(InlayerMediaPolicy? media) => Directionality(
+          textDirection: TextDirection.ltr,
+          child: media == null
+              ? const InlayerView()
+              : InlayerView(media: media),
+        );
+        await tester.pumpWidget(view(null));
+        await tester.pump();
+        final params = platform == TargetPlatform.iOS
+            ? tester.widget<UiKitView>(find.byType(UiKitView)).creationParams
+            : tester
+                  .widget<AndroidView>(find.byType(AndroidView))
+                  .creationParams;
+        expect(params, {'origin': origin, 'media': 'prompt'});
 
-    await tester.pumpWidget(view(InlayerMediaPolicy.deny));
-    expect(calls.where((c) => c.method == 'media').map((c) => c.arguments), ['deny']);
-    debugDefaultTargetPlatformOverride = null;
-  });
+        await tester.pumpWidget(view(InlayerMediaPolicy.deny));
+        expect(
+          calls.where((c) => c.method == 'media').map((c) => c.arguments),
+          ['deny'],
+        );
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
+  }
 }
