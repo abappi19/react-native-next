@@ -67,6 +67,11 @@ Android API 37 emulator):
   | `prompt` (default) | Granted, so iOS shows its permission dialog when the app doesn't hold the permission yet |
   | `grant`            | Granted when the app already holds the permission, with no prompt                        |
 
+  WebKit keeps a camera or microphone grant for the origin after it's given. It lasts across
+  navigations, including ones that load a new document, until the page is reloaded or the web view
+  goes away. So a stricter `media` takes effect at the next reload. A refusal isn't kept: the next
+  request asks the policy again.
+
 - Camera and microphone on Android: the host answers `WebChromeClient.onPermissionRequest` with
   `InlayerMedia.onPermissionRequest` from the core. It grants only to the app origin (Android doesn't
   say which frame asked, so a same-origin frame counts as the page), only camera and microphone, and
