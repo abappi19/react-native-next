@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createBridge, wire } from "../bridge.service";
 
 type Bridge = {
-  native: { getUser(id: string): Promise<string>; $track(event: string): void };
-  web: { cartCount(): Promise<number>; $showBanner(text: string): void };
+  native: { getUser(id: string): Promise<string>; track(event: string): Promise<void> };
+  web: { cartCount(): Promise<number>; showBanner(text: string): Promise<void> };
 };
 
 const origin = "inlayer://localhost";
@@ -12,17 +12,19 @@ const ready = JSON.stringify({ v: 1, ready: true });
 
 function setup() {
   const track = vi.fn();
+  const onWebError = vi.fn();
   const bridge = createBridge<Bridge>({
-    native: { getUser: async (id) => `user ${id}`, $track: track },
+    native: { getUser: async (id) => `user ${id}`, track },
+    onWebError,
   });
   const sent: unknown[] = [];
   const link = wire(bridge, origin, (text) => sent.push(JSON.parse(text)));
-  return { bridge, link, sent, track };
+  return { bridge, link, sent, track, onWebError };
 }
 
 describe("the app's side of the bridge", () => {
-  it("answers the page's calls and runs its $ calls", async () => {
-    const { link, sent, track } = setup();
+  it("answers the page's calls and runs its $ calls with the plain handler", async () => {
+    const { link, sent, track, onWebError } = setup();
     await link.receive(
       JSON.stringify({ v: 1, id: "1", method: "getUser", args: ["7"] }),
       `${origin}/items/1`,
@@ -30,6 +32,14 @@ describe("the app's side of the bridge", () => {
     expect(sent).toEqual([{ v: 1, id: "1", ok: true, value: "user 7" }]);
     await link.receive(JSON.stringify({ v: 1, method: "$track", args: ["open"] }), `${origin}/`);
     expect(track).toHaveBeenCalledWith("open");
+    await link.receive(JSON.stringify({ v: 1, method: "$getUser", args: ["8"] }), `${origin}/`);
+    const report = { message: "boom", stack: "at x" };
+    await link.receive(
+      JSON.stringify({ v: 1, method: "$inlayer:error", args: [report] }),
+      `${origin}/`,
+    );
+    expect(onWebError).toHaveBeenCalledWith(report);
+    expect(sent).toHaveLength(1);
   });
 
   it("refuses calls from another origin", async () => {

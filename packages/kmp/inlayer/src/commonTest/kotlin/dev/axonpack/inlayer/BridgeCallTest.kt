@@ -23,7 +23,7 @@ class BridgeCallTest {
     @Test
     fun queuesUntilReadyThenGetsTheValue() =
         runTest {
-            bridge.send("\$navigate", "/items/1")
+            bridge.send("showBanner", "hi")
             val count = async { bridge.call<Int>("cartCount") }
             runCurrent()
             assertEquals(emptyList(), sent)
@@ -31,7 +31,7 @@ class BridgeCallTest {
             page("""{"v":1,"ready":true}""")
             assertEquals(
                 listOf(
-                    """{"v":1,"method":"${'$'}navigate","args":["/items/1"]}""",
+                    """{"v":1,"method":"${'$'}showBanner","args":["hi"]}""",
                     """{"v":1,"id":"1","method":"cartCount","args":[]}""",
                 ),
                 sent,
@@ -67,7 +67,7 @@ class BridgeCallTest {
             page("__inlayer:load")
             assertEquals("TIMEOUT", (call.await().exceptionOrNull() as BridgeException).code)
             // Back in queue mode until the new document is ready.
-            bridge.send("\$ping")
+            bridge.send("ping")
             assertEquals(1, sent.size)
         }
 
@@ -77,7 +77,7 @@ class BridgeCallTest {
             page("""{"v":1,"ready":true}""")
             bridge.receive("__inlayer:load", origin, mainFrame = false)
             bridge.receive("__inlayer:load", "https://example.com", mainFrame = true)
-            bridge.send("\$ping")
+            bridge.send("ping")
             assertEquals(1, sent.size)
         }
 
@@ -92,8 +92,9 @@ class BridgeCallTest {
         }
 
     @Test
-    fun rejectsWrongKindOfMethod() {
-        assertFailsWith<IllegalArgumentException> { bridge.send("navigate") }
+    fun rejectsDollarAndInvalidNames() {
+        assertFailsWith<IllegalArgumentException> { bridge.send("\$ping") }
+        assertFailsWith<IllegalArgumentException> { bridge.handle("\$track") { 1 } }
         assertFailsWith<IllegalArgumentException> { bridge.handle("bad name") { 1 } }
     }
 }

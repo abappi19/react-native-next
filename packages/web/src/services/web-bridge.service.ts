@@ -29,7 +29,7 @@ export type WebBridge<C extends AnyContract> = {
 
 let peer: Peer | undefined;
 
-/** Outside an app every call fails at once with `UNAVAILABLE`, and `$` calls do nothing. */
+/** Outside an app every call fails at once with `UNAVAILABLE`, and `$` twins do nothing. */
 const unavailable = new Proxy({} as Record<string, unknown>, {
   get: (_, method) => {
     if (typeof method !== "string" || method === "then") return undefined;

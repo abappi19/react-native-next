@@ -87,7 +87,7 @@ appId: dev.axonpack.inlayer.example
 - tapOn: "(?i)ok"
 - assertVisible: "Running on: .*"
 
-# The page calls a $ method in the app; the app counts it.
+# The page sends $track to the app; the app counts it.
 - tapOn: "Track"
 - assertVisible: "tracked: 1"
 

@@ -17,7 +17,7 @@ appId: dev.axonpack.inlayer.example
 - tapOn: "Track"
 - assertVisible: "Tracked: tapped"
 
-# The app calls the page and sends it a $ method.
+# The app calls the page and sends it a $ signal.
 - tapOn: "Cart"
 - assertVisible: "Cart: 3"
 - tapOn: "Banner"

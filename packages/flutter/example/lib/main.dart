@@ -36,7 +36,7 @@ class _ExampleScreenState extends State<ExampleScreen> {
       setState(() => _question = args.first as String);
       return (_answer = Completer<bool>()).future;
     },
-    r'$track': (args) => setState(() => _status = 'Tracked: ${args.first}'),
+    'track': (args) => setState(() => _status = 'Tracked: ${args.first}'),
   };
 
   void _reply(bool yes) {
@@ -60,7 +60,7 @@ class _ExampleScreenState extends State<ExampleScreen> {
                     setState(() => _status = 'Cart: $count');
                   }),
                   _Button('Banner', () {
-                    _controller.call(r'$showBanner', ['Hello from Dart']);
+                    _controller.send('showBanner', ['Hello from Dart']);
                     setState(() => _status = 'Banner sent');
                   }),
                   // A new path moves the running page, as a deep link would.

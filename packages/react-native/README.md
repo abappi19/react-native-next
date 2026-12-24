@@ -100,11 +100,11 @@ import type { InlayerContract } from "@inlayer/web";
 export type AppBridge = InlayerContract<{
   native: {
     getPlatform(): Promise<string>;
-    $track(event: string): void;
+    track(event: string): Promise<void>;
   };
   web: {
     cartCount(): Promise<number>;
-    $showBanner(text: string): void;
+    showBanner(text: string): Promise<void>;
   };
 }>;
 ```
@@ -121,7 +121,7 @@ import type { AppBridge } from "../web/bridge";
 const bridge = createBridge<AppBridge>({
   native: {
     getPlatform: async () => Platform.OS,
-    $track: (event) => console.log("track", event),
+    track: (event) => console.log("track", event),
   },
 });
 
@@ -134,8 +134,11 @@ const count = await bridge.web.cartCount();
 bridge.web.$showBanner("Saved");
 ```
 
-`native` must have exactly the contract's methods: a missing or extra one is a type error. Calls
-through `bridge.web` made before the page has loaded wait for it. A call still waiting for a reply
+`native` must have exactly the contract's methods, by their plain names: a missing or extra one is
+a type error. `bridge.web` has a `$` twin of every page method (`$showBanner`, `$cartCount`) that
+sends without waiting and returns `void`, and the page can do the same with the app's methods: its
+`$track("open")` runs your `track` handler and drops the result. Calls through `bridge.web` made
+before the page has loaded wait for it. A call still waiting for a reply
 when a new page loads fails with `TIMEOUT`.
 
 ### `createBridge(options)`
@@ -146,7 +149,8 @@ when a new page loads fails with `TIMEOUT`.
 | `timeoutMs`  | `number`                        | How long a call to the page waits before `TIMEOUT`. Default 30000. |
 | `onWebError` | `({ message, stack? }) => void` | Called with errors the page didn't catch.                          |
 
-It returns `{ web }`, whose methods call the page's handlers. Create a bridge once, outside render
+It returns `{ web }`, whose methods call the page's handlers and whose `$` twins send to them
+without waiting. Create a bridge once, outside render
 or in `useMemo`, and pass it to one `InlayerView`.
 
 ### `InlayerView` props

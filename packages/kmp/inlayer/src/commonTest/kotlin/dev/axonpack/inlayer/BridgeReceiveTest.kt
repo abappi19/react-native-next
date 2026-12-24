@@ -31,8 +31,8 @@ class BridgeReceiveTest {
                     calls.add(call("fail", it))
                     error("boom")
                 }
-                bridge.handleJson("\$log") {
-                    calls.add(call("\$log", it))
+                bridge.handleJson("log") {
+                    calls.add(call("log", it))
                     null
                 }
 

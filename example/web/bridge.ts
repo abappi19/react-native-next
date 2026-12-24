@@ -5,10 +5,10 @@ export type AppBridge = InlayerContract<{
   native: {
     getPlatform(): Promise<string>;
     confirm(question: string): Promise<boolean>;
-    $track(event: string): void;
+    track(event: string): Promise<void>;
   };
   web: {
     cartCount(): Promise<number>;
-    $showBanner(text: string): void;
+    showBanner(text: string): Promise<void>;
   };
 }>;

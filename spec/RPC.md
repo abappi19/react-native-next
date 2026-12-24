@@ -56,18 +56,22 @@ loads a dev server uses the dev server's origin instead.
 
 ## `$` methods
 
-A method whose name starts with `$` is fire-and-forget: the caller sends a signal with no `id`,
-doesn't wait, and gets nothing back. The receiver never answers a `$` method, even when the message
-carries an `id` or the method is unknown. Every other method returns a promise on the caller's side
-and always gets exactly one result or error.
+Every method can be called two ways. A plain call (`getUser`) carries an `id` and always gets exactly
+one result or error. Prefixing the name with `$` (`$getUser`) sends a signal instead: no `id`, the
+caller doesn't wait, and gets nothing back.
 
-Method names match `^\$?[A-Za-z_][A-Za-z0-9_]*$`. Names starting with `inlayer:` or `$inlayer:` are
-reserved for the protocol:
+A message whose method is `$name` is a signal for the handler `name`. The receiver runs that handler
+and drops its result. It never answers a signal, even when the message carries an `id`, the handler
+fails or the method is unknown. Handlers and contracts only use plain names; nobody declares a `$`
+method.
 
-| Method              | Direction   | Args                    | Meaning                                    |
-| ------------------- | ----------- | ----------------------- | ------------------------------------------ |
-| `$inlayer:navigate` | host → page | `[path]`                | Client-side navigation to `path`           |
-| `$inlayer:error`    | page → host | `[{ message, stack? }]` | An uncaught error or rejection in the page |
+Method names match `^[A-Za-z_][A-Za-z0-9_]*$`, plus one leading `$` on the wire for a signal. Names
+starting with `inlayer:` are reserved for the protocol and always sent as signals:
+
+| Method             | Direction   | Args                    | Meaning                                    |
+| ------------------ | ----------- | ----------------------- | ------------------------------------------ |
+| `inlayer:navigate` | host → page | `[path]`                | Client-side navigation to `path`           |
+| `inlayer:error`    | page → host | `[{ message, stack? }]` | An uncaught error or rejection in the page |
 
 ## Errors
 
@@ -111,7 +115,7 @@ check both on every message. The page accepts messages only through the `__inlay
 `inlayer build` writes `_inlayer/contract.json` next to `_inlayer/routes.json` when the app has a contract:
 
 ```json
-{ "version": 1, "native": ["getUser", "$track"], "web": ["cartCount", "$navigate"] }
+{ "version": 1, "native": ["getUser", "track"], "web": ["cartCount", "refresh"] }
 ```
 
 `native` lists the methods the host implements and `web` the ones the page implements. In debug
@@ -124,9 +128,9 @@ Release builds don't read it.
 
 - `echo(x)` returns `x`
 - `fail()` throws an error with the message `boom`
-- `$log(...args)` records its arguments
+- `log(...args)` records its arguments
 
-Each case gives the sender (`origin`, `mainFrame`), the message text, the expected reply (or `null`
+Signals (`$log`, `$echo`, `$fail`) run the same handlers and never get a reply. Each case gives the sender (`origin`, `mainFrame`), the message text, the expected reply (or `null`
 for none) and the expected handler calls. A reply's `error` is compared by `code` only, except for
 `HANDLER_FAILED`, where `message` is compared too. The receiver's app origin is the fixture's
 `origin`.

@@ -14,14 +14,14 @@ describe("readContract", () => {
       file,
       `export type Other = { a: 1 };
        export type AppBridge = {
-         native: { getUser(id: string): Promise<string>; $track(e: string): void };
-         web: { cartCount(): Promise<number>; $navigate(path: string): void };
+         native: { getUser(id: string): Promise<string>; track(e: string): Promise<void> };
+         web: { cartCount(): Promise<number>; refresh(): Promise<void> };
        };`,
     );
     // TypeScript comes from the project; here that's this package.
     expect(readContract(file, process.cwd())).toEqual({
-      native: ["$track", "getUser"],
-      web: ["$navigate", "cartCount"],
+      native: ["getUser", "track"],
+      web: ["cartCount", "refresh"],
     });
   });
 });

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "origin": "https://inlayer.localhost",
-  "handlers": ["echo", "fail", "$log"],
+  "handlers": ["echo", "fail", "log"],
   "cases": [
     {
       "name": "call returns the handler's value",
@@ -109,7 +109,7 @@
       },
       "message": "{\"v\":1,\"method\":\"$log\",\"args\":[\"x\",1]}",
       "reply": null,
-      "calls": [["$log", ["x", 1]]]
+      "calls": [["log", ["x", 1]]]
     },
     {
       "name": "signal with an id still gets no reply",
@@ -119,7 +119,27 @@
       },
       "message": "{\"v\":1,\"id\":\"7\",\"method\":\"$log\",\"args\":[\"y\"]}",
       "reply": null,
-      "calls": [["$log", ["y"]]]
+      "calls": [["log", ["y"]]]
+    },
+    {
+      "name": "signal runs a method's handler and drops its result",
+      "from": {
+        "origin": "https://inlayer.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"method\":\"$echo\",\"args\":[\"hi\"]}",
+      "reply": null,
+      "calls": [["echo", ["hi"]]]
+    },
+    {
+      "name": "failed signal gets no reply",
+      "from": {
+        "origin": "https://inlayer.localhost",
+        "mainFrame": true
+      },
+      "message": "{\"v\":1,\"method\":\"$fail\",\"args\":[]}",
+      "reply": null,
+      "calls": [["fail", []]]
     },
     {
       "name": "unknown signal is dropped",

@@ -4,7 +4,7 @@ Calls between the page and the app, over the protocol in `spec/RPC.md`.
 
 - [x] One contract type gives both sides their types; `createBridge<C>` checks the app's handlers
 - [x] The app calls the page through `bridge.web`; calls made before the page is ready wait for it
-- [x] `$` methods send without waiting, in both directions
+- [x] Every method has a `$` twin that sends without waiting, in both directions; handlers use plain names
 - [x] Only own keys of `native` can be called
 - [x] Only the main frame on the app's origin can call; anything else gets `FORBIDDEN`
 - [x] Every message carries a protocol version; a mismatch gets `VERSION`

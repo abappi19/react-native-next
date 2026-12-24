@@ -22,7 +22,7 @@ const bridge = createBridge<AppBridge>({
           { text: "Yes", onPress: () => resolve(true) },
         ]),
       ),
-    $track: () => onTrack(++tracked),
+    track: () => onTrack(++tracked),
   },
   onWebError: (error) => console.warn("web error", error.message),
 });

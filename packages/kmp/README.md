@@ -74,7 +74,7 @@ fun WebScreen() {
         Bridge().apply {
             handle("getPlatform") { "android" }
             handle("getUser") { users.find(arg<String>(0)) }
-            handle("\$track") { analytics.log(arg<String>(0)) }
+            handle("track") { analytics.log(arg<String>(0)) }
         }
     }
     InlayerView(
@@ -110,7 +110,7 @@ On iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to you
 
 The page uses `@inlayer/web` to call the app and to answer the app's calls. Kotlin and the page agree on method names and on JSON-shaped arguments and results. Kotlin converts them with kotlinx.serialization, so use `@Serializable` classes for anything that isn't a primitive, list or map.
 
-A method whose name starts with `$` is fire-and-forget: nobody waits for it, and it never gets an answer. Every other method returns one value or one error.
+Every method can be called two ways. `call` waits for one value or one error. `send` sends the same method without waiting (a `$` signal), and it never gets an answer. The page can do the same: its `$track(...)` runs the `track` handler and drops the result. Handler names never start with `$`.
 
 ```kotlin
 // The page calls these.
@@ -120,10 +120,10 @@ bridge.handle("ping") { } // returns Unit: the page gets no value
 // The app calls the page.
 val count: Int = bridge.call("cartCount")
 val saved: Boolean = bridge.call<String, Boolean>("save", draft)
-bridge.send("\$showBanner", "Saved")
+bridge.send("showBanner", "Saved") // doesn't wait
 ```
 
-- Calls and `$` methods to the page wait until the page's bridge is ready, then go out in order.
+- Calls and sends to the page wait until the page's bridge is ready, then go out in order.
 - A call fails with `BridgeException` when the page answers with an error, when no answer arrives within `timeout` (30 seconds by default), or when the page reloads first. `code` holds the error code from `spec/RPC.md`, such as `TIMEOUT` or `HANDLER_FAILED`.
 - Only the main frame on the app origin may call the app. Other frames and origins get `FORBIDDEN`, and unknown methods get `UNKNOWN_METHOD`.
 - The page's uncaught errors and promise rejections reach `bridge.onWebError`.
@@ -169,12 +169,12 @@ Shows the bundled `inlayer-www` folder from the app origin, opening at `state.in
 | `handleJson(method) { args: JsonArray -> JsonElement? }`                  | The same with raw JSON; return null for no value                                                                |
 | `call<R>(method)`, `call<A, R>(method, a)`, `call<A, B, R>(method, a, b)` | Calls a page method and returns its value. Suspends                                                             |
 | `callJson(method, args: List<JsonElement>): JsonElement?`                 | The same with raw JSON                                                                                          |
-| `send(method)`, `send<A>(method, a)`                                      | Sends a `$` method to the page                                                                                  |
+| `send(method)`, `send<A>(method, a)`                                      | Sends a page method without waiting, as a `$` signal                                                            |
 | `sendJson(method, args: List<JsonElement>)`                               | The same with raw JSON                                                                                          |
 | `onWebError: ((message: String, stack: String?) -> Unit)?`                | Receives the page's uncaught errors and rejections                                                              |
 | `timeout: Duration`                                                       | How long a call waits for the page                                                                              |
 
-Method names match `^\$?[A-Za-z_][A-Za-z0-9_]*$`. `handle`, `call` and `send` throw `IllegalArgumentException` for other names, `call` throws it for a `$` method, and `send` throws it for a method without `$`.
+Method names match `^[A-Za-z_][A-Za-z0-9_]*$`. `handle`, `call` and `send` throw `IllegalArgumentException` for other names, including any name that starts with `$`.
 
 ### `Args`
 
