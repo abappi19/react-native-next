@@ -1,0 +1,36 @@
+# iOS only: the camera policy (`media` on InlayerView). Runs on a simulator with the example
+# installed: `maestro test example/e2e/media-ios.yaml`. The simulator reports the camera as
+# authorized and shows no system dialog, so `grant` without the permission needs a device.
+# WebKit keeps a grant for the rest of the web view's life, so `deny` comes first.
+appId: dev.axonpack.inlayer.example
+---
+# deny: refused.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Running on: ios"
+    timeout: 30000
+- tapOn: "Camera"
+- tapOn: "Media: prompt"
+- tapOn: "Media: grant"
+- assertVisible: "Media: deny"
+- tapOn: "Start camera"
+- assertVisible: "Camera: refused \\(NotAllowedError\\)"
+
+# prompt (the default): granted, and the page gets the camera.
+- tapOn: "Media: deny"
+- assertVisible: "Media: prompt"
+- tapOn: "Start camera"
+- assertVisible: "Camera: on"
+
+# grant: the app holds the camera, so a new web view gets it with no prompt.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Running on: ios"
+    timeout: 30000
+- tapOn: "Camera"
+- tapOn: "Media: prompt"
+- assertVisible: "Media: grant"
+- tapOn: "Start camera"
+- assertVisible: "Camera: on"

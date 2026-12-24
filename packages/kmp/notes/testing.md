@@ -17,4 +17,6 @@ The tests are in `inlayer/src/commonTest` and run on the Android host and the iO
 
 `example/e2e/media-android.yaml` (Android only) opens the example's Camera page and checks each media policy with the example's "Media" toggle: `prompt` asks for `CAMERA` and the page gets the camera once the user allows it, `deny` refuses even when the app holds `CAMERA`, `grant` gets it with no prompt, and `grant` without `CAMERA` refuses without asking.
 
+`example/e2e/media-ios.yaml` (iOS only) does the same on a simulator: `deny` refuses, `prompt` gets the camera, and `grant` gets it in a new web view. The simulator reports the camera as authorized and shows no system dialog, so `grant` without the permission needs a device. `MediaDecisionTest` covers that case, and every other rule, in `commonTest`.
+
 Checked by hand on the emulator with a test page: a frame inside the page gets `FORBIDDEN`. Simulated edge swipes don't start WebKit's swipe-back gesture, so the iOS swipe-back needs a check by hand.
