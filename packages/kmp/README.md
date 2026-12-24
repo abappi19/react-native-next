@@ -104,7 +104,7 @@ The page's `getUserMedia` goes through `media`. Only the app origin is granted, 
 
 On Android, declare `android.permission.CAMERA` and `android.permission.RECORD_AUDIO` in your app's manifest for whatever the page uses; the library doesn't add them. The prompt goes through the hosting activity's `ActivityResultRegistry`, which any `ComponentActivity` has.
 
-On iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to your app's `Info.plist` before the page uses the camera or microphone. iOS refuses real capture without them, and WebKit may hide `navigator.mediaDevices`. WebKit's own per-site prompt never shows. Once WebKit has granted the page, it keeps the grant for the rest of the web view's life, even across reloads, so a stricter `media` applies only to a new `InlayerView`.
+On iOS, add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` to your app's `Info.plist` before the page uses the camera or microphone. iOS refuses real capture without them, and WebKit may hide `navigator.mediaDevices`. WebKit's own per-site prompt never shows. WebKit keeps a camera or microphone grant after it's given, across navigations, until the page is reloaded or the view goes away. A stricter `media` takes effect at the next reload. A refusal isn't kept.
 
 ## The bridge
 
