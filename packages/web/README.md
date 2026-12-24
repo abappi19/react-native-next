@@ -14,10 +14,13 @@ npm install @inlayer/web
 
 ## Define the contract
 
-One type lists the methods each side implements. Put it in a file both apps can import.
+One type lists the methods each side implements. Keep it in `bridge.ts` with the page's side of the
+bridge (below). The native app imports the type from the same file with `import type`, and
+`inlayer build --contract bridge.ts` reads it from there.
 
 ```ts
 // bridge.ts
+import { inlayer } from "@inlayer/web";
 import type { InlayerContract } from "@inlayer/web";
 
 export type AppBridge = InlayerContract<{
@@ -39,23 +42,59 @@ doesn't return a promise.
 
 ## Connect the page
 
-Call `inlayer` once, in code that every page loads, such as a root layout. The app holds its calls
-to the page until then, and in-app navigation needs it.
+In the same `bridge.ts`, call `inlayer` with the page's handlers and export the result:
 
 ```ts
-import { inlayer } from "@inlayer/web";
-import type { AppBridge } from "./bridge";
-
+// bridge.ts, below the contract
 export const bridge = inlayer<AppBridge>({
   web: {
     cartCount: async () => cart.length,
     $showBanner: (text) => showBanner(text),
   },
 });
+```
+
+Other files call the app through it:
+
+```ts
+import { bridge } from "./bridge";
 
 const user = await bridge.native.getUser("42");
 bridge.native.$track("opened");
 ```
+
+Every page has to load `bridge.ts`, because the app holds its calls to the page until `inlayer` runs,
+and in-app navigation needs it. In a Next.js App Router app the root layout is a server component,
+so import the bridge from a small client component and render that in the layout:
+
+```tsx
+// app/inlayer-bridge.tsx
+"use client";
+import "../bridge";
+
+export function InlayerBridge() {
+  return null;
+}
+```
+
+```tsx
+// app/layout.tsx
+import { InlayerBridge } from "./inlayer-bridge";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <InlayerBridge />
+        {children}
+      </body>
+    </html>
+  );
+}
+```
+
+During the static export `inlayer` runs on the server too, where it returns a bridge that isn't
+available, so nothing breaks.
 
 A missing or extra handler in `web` is a type error. Calls reject with an `InlayerError` whose `code`
 is one of:
@@ -78,11 +117,14 @@ An inlayer build is any build with `INLAYER=1` in the environment. `inlayer buil
 
 ### Next.js
 
-```js
-// next.config.mjs
+```ts
+// next.config.ts
+import type { NextConfig } from "next";
 import { withInlayer } from "@inlayer/web/next";
 
-export default withInlayer({});
+const nextConfig: NextConfig = {};
+
+export default withInlayer(nextConfig);
 ```
 
 In an inlayer build, `withInlayer` switches to a static export with unoptimized images and adds the
@@ -185,7 +227,7 @@ const listeners = new Map<string, Set<(data: unknown) => void>>();
 export function on(name: string, listener: (data: unknown) => void) {
   const set = listeners.get(name) ?? new Set();
   listeners.set(name, set.add(listener));
-  return () => set.delete(listener);
+  return () => void set.delete(listener);
 }
 
 export const $event = (name: string, data: unknown) =>
@@ -193,6 +235,8 @@ export const $event = (name: string, data: unknown) =>
 ```
 
 Pass `$event` in `web` when you call `inlayer`, and the app sends with `bridge.web.$event("battery", 80)`.
+`on` returns a function that removes the listener, so it can be an effect's cleanup:
+`useEffect(() => on("battery", setLevel), [])`.
 
 ## Camera, microphone and cookies
 

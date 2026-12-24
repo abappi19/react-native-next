@@ -7,7 +7,7 @@ First release of the web side of inlayer.
 - `inlayer<Contract>({ web })` connects a page to the app it runs in: typed calls to the app through `native`, handlers the app can call, and `$` methods that send without waiting
 - `InlayerContract` checks the contract: `$` methods return `void`, every other method returns a promise, and a missing or extra handler is a type error
 - In a plain browser `available` is false and calls fail at once with `UNAVAILABLE`
-- `withInlayer` and `placeholderParams` from `@inlayer/web/next` turn a Next.js app into a static export that serves every dynamic route
+- `withInlayer` and `placeholderParams` from `@inlayer/web/next` turn a Next.js app into a static export that serves every dynamic route; `withInlayer` takes Next's own `NextConfig` type, as in create-next-app's `next.config.ts`
 - `inlayer()` from `@inlayer/web/vite` for Vite builds
 - `.inlayer.*` files replace their plain siblings in an inlayer build, with Next (webpack and Turbopack) and Vite
 - `inlayer build <next|spa|static>` CLI writes the route table and, with `--contract`, the contract file the hosts read
